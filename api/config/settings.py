@@ -13,6 +13,8 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "reports",
+    "directory",
+    "suggestions",
 ]
 
 MIDDLEWARE = [
@@ -32,3 +34,9 @@ DATABASES = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+REST_FRAMEWORK = {
+    "DEFAULT_THROTTLE_RATES": {
+        "status": "10/min",
+    }
+}

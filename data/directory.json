@@ -1,0 +1,83 @@
+[
+  {
+    "id": "hotline-police",
+    "name": "Police Emergency",
+    "kind": "hotline",
+    "region": "national",
+    "phone": "991",
+    "checked_online": "2026-12-03",
+    "verified_by_call": false
+  },
+  {
+    "id": "hotline-redcross",
+    "name": "Ethiopian Red Cross Ambulance",
+    "kind": "hotline",
+    "region": "national",
+    "phone": "907",
+    "checked_online": "2026-12-03",
+    "verified_by_call": false
+  },
+  {
+    "id": "hotline-ewla",
+    "name": "Ethiopian Women Lawyers Association",
+    "kind": "hotline",
+    "region": "national",
+    "phone": "7711",
+    "checked_online": "2026-12-03",
+    "verified_by_call": false
+  },
+  {
+    "id": "hotline-msi",
+    "name": "MSI Ethiopia",
+    "kind": "hotline",
+    "region": "national",
+    "phone": "8044",
+    "checked_online": "2026-12-03",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-gandhi",
+    "name": "Gandhi Memorial Hospital",
+    "kind": "one_stop_centre",
+    "region": "addis_ababa",
+    "phone": null,
+    "checked_online": "2026-12-03",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-menelik",
+    "name": "Menelik II Referral Hospital",
+    "kind": "one_stop_centre",
+    "region": "addis_ababa",
+    "phone": null,
+    "checked_online": "2026-12-03",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-tirunesh",
+    "name": "Tirunesh Beijing General Hospital",
+    "kind": "one_stop_centre",
+    "region": "addis_ababa",
+    "phone": null,
+    "checked_online": "2026-12-03",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-adama",
+    "name": "Adama Hospital",
+    "kind": "one_stop_centre",
+    "region": "adama",
+    "phone": null,
+    "checked_online": "2026-12-03",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-ayder",
+    "name": "Ayder Hospital",
+    "kind": "one_stop_centre",
+    "region": "mekelle",
+    "phone": null,
+    "checked_online": "2026-12-03",
+    "verified_by_call": false
+  }
+]

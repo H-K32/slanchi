@@ -5,6 +5,7 @@ from .utils import generate_case_code
 VALID_TYPES = {"physical", "sexual", "emotional", "economic", "online", "stalking", "sextortion"}
 VALID_NEEDS = {"health", "psychosocial", "legal", "safety"}
 VALID_RECEIVERS = {"crisis_center", "legal_aid", "helpline", "health_clinic"}
+VALID_REGIONS = {"addis_ababa", "adama", "mekelle", "other"}
 
 
 def _validate_list_field(values, allowed, field_name):
@@ -26,6 +27,7 @@ class ReportCreateSerializer(serializers.ModelSerializer):
         fields = [
             "types", "when", "where", "needs", "details",
             "anonymous", "contact", "receiver", "consent", "evidence_ids",
+            "region", "under_18",
         ]
         extra_kwargs = {
             "when": {"required": False, "allow_null": True},
@@ -34,6 +36,8 @@ class ReportCreateSerializer(serializers.ModelSerializer):
             "anonymous": {"required": False, "default": True},
             "contact": {"required": False, "allow_null": True},
             "evidence_ids": {"required": False, "default": list},
+            "region": {"required": False, "default": "other"},
+            "under_18": {"required": False, "default": False},
         }
 
     def validate_consent(self, value):
@@ -51,6 +55,13 @@ class ReportCreateSerializer(serializers.ModelSerializer):
         if value not in VALID_RECEIVERS:
             raise serializers.ValidationError(
                 f"Unknown receiver '{value}'. Allowed: {sorted(VALID_RECEIVERS)}"
+            )
+        return value
+
+    def validate_region(self, value):
+        if value not in VALID_REGIONS:
+            raise serializers.ValidationError(
+                f"Unknown region '{value}'. Allowed: {sorted(VALID_REGIONS)}"
             )
         return value
 

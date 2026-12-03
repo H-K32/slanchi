@@ -53,11 +53,54 @@ Rules enforced:
 - all valid needs accepted
 - all valid receivers accepted
 
+## Session 2
+
+### Folder / docs
+- `docs/api-contract.md` — updated: new fields, directory, suggestions, status endpoint, provider PATCH uses `reply` not `message`
+
+### Report model — migration 0002
+- Added `region` (choices: addis_ababa, adama, mekelle, other; default other)
+- Added `under_18` (boolean, default false)
+- Added `reply` (text, null by default; server-managed)
+- Changed status choices from `received/reviewed/replied` to `received/in_review/replied`
+- `status` and `reply` not exposed in create serializer — client cannot set them
+
+### data/directory.json
+- 9 entries: 4 national hotlines (991, 907, 7711, 8044), 3 Addis Ababa OSCs, 1 Adama OSC, 1 Mekelle OSC
+- No invented phone numbers, addresses, hours or services
+
+### GET /api/directory/  ✅
+- New `directory` app
+- Optional `?region=` filter: returns national + that region's entries
+- No filter returns all 9
+
+### POST /api/suggestions/  ✅
+- New `suggestions` app; stateless, saves nothing
+- `Cache-Control: no-store` on every response
+- Validates types, needs, region against allowed lists
+- Suggestion logic in `suggestions/logic.py`
+- Contact order and deduplication exactly as specified
+- `suggested_receiver` priority: sexual → health_clinic; in_danger/safety → crisis_center; legal/economic/online/stalking/sextortion → legal_aid; health → health_clinic; psychosocial → helpline; else → crisis_center
+
+### GET /api/reports/{case_code}/status/  ✅
+- Returns only `case_code`, `status`, `reply` — no details, no contact
+- 404 returns same shape with null values
+- Rate-limited: 10/min per IP via `StatusThrottle` (reads rate dynamically so `override_settings` works in tests)
+
+### Tests — 78/78 passing
+New test classes in `api/reports/tests_session2.py`:
+- `ReportNewFieldsTests` (10 tests): region/under_18 defaults, validation, client cannot set status/reply
+- `ReportStatusViewTests` (7 tests): 200, field privacy, 404 shape, status+reply values
+- `ReportStatusRateLimitTests` (1 test): 429 after 10 requests
+- `DirectoryViewTests` (7 tests): all entries, region filter, field presence
+- `SuggestionsValidationTests` (7 tests): empty body, invalid inputs, cache header, nothing saved
+- `SuggestionsReceiverTests` (12 tests): every receiver priority rule
+- `SuggestionsContactsTests` (20 tests): every contact rule, dedup, messages, region edge cases
+
 ---
 
 ## What is not built yet
-- `GET /api/reports/{case_code}/status/`
 - Provider dashboard (`GET/PATCH /api/provider/reports/`)
 - AI endpoints (`POST /api/ai/draft/`, `POST /api/ai/ask/`)
-- Directory endpoint (`GET /api/directory/`)
 - Frontend (`app/`)
+
