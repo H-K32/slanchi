@@ -215,6 +215,34 @@ Characters are drawn from `A-Z` and `2-9`, with look-alike characters `0`, `O`,
 }
 ```
 
+### GET /api/reports/{case_code}/status/
+
+Check a report using its case code. No name or authentication is required.
+Case-code matching is case-insensitive.
+
+**Success response — 200 OK**
+
+```json
+{
+  "status": "received",
+  "updated_at": "2026-12-03T19:07:00Z",
+  "message": null
+}
+```
+
+`status` is `received`, `reviewed`, or `replied`. Provider replies are not
+implemented yet, so `message` is currently `null`.
+
+**Unknown code — 404 Not Found**
+
+```json
+{
+  "detail": "Not found."
+}
+```
+
+All unknown codes return the same response shape.
+
 ---
 
 ## Endpoints not yet built
@@ -223,7 +251,6 @@ These are defined in `docs/api-contract.md` but have no code yet.
 
 | Endpoint | Description |
 |---|---|
-| `GET /api/reports/{case_code}/status/` | Survivor checks her report status by case code |
 | `GET /api/provider/reports/` | Provider lists all reports (requires `X-Provider-Key` header) |
 | `PATCH /api/provider/reports/{case_code}/` | Provider updates status and adds a reply |
 | `POST /api/ai/draft/` | AI drafts a structured report from free text or audio |
@@ -236,6 +263,5 @@ These are defined in `docs/api-contract.md` but have no code yet.
 
 | # | Contract says | Code does |
 |---|---|---|
-| 1 | `GET /api/reports/{case_code}/status/` response includes `"message": null` | Endpoint not implemented; `Report` model has no `message` field |
-| 2 | `evidence_ids` listed as a field with no type or validation rules | Code accepts a JSON array, defaults to `[]`, stores as-is with no content validation |
-| 3 | Exact 400 error bodies not specified | Documented above from actual serializer output |
+| 1 | `evidence_ids` listed as a field with no type or validation rules | Code accepts a JSON array, defaults to `[]`, stores as-is with no content validation |
+| 2 | Exact 400 error bodies not specified | Documented above from actual serializer output |
