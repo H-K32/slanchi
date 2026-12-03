@@ -27,7 +27,6 @@ Allowed values:
 - `anonymous` defaults to `true` if omitted; `contact` is stored only if `anonymous` is `false`.
 - `consent` must be `true`, otherwise 400.
 - 201 → `{ "case_code": "BE-7KQ-2XP" }` (format: `BE-[A-Z2-9]{3}-[A-Z2-9]{3}`, no look-alike chars)
-- 201 → `{ "case_code": "BE-7KQ-2XP" }`
 
 **GET `/api/reports/{case_code}/status/`**
 → `{ "status": "received|reviewed|replied", "updated_at": "...", "message": null }`
