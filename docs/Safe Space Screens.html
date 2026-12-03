@@ -1,0 +1,196 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Safe Space Screens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: intro, evidence strip, gap map, phone-screen gallery by survivor journey, provider side, risks, pilot */
+:root{--bg:#e9eeed;--ink:#17231f;--mut:#56645f;--panel:#fff;--line:#b9c8c3;--teal:#0e3b3a;--red:#b4233f;--amber:#e0a526;--tealsoft:#dbe5e1;--newbg:#0e3b3a;--newfg:#fff;--chbg:#fff1cc;--chfg:#6b4b00;--bar:#0e3b3a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101514;--ink:#e6efec;--mut:#98a8a2;--panel:#1b2220;--line:#34423d;--tealsoft:#26332f;--newbg:#6fd0c0;--newfg:#0b2421;--chbg:#3a3010;--chfg:#f1cf74;--bar:#2b6b66;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101514;--ink:#e6efec;--mut:#98a8a2;--panel:#1b2220;--line:#34423d;--tealsoft:#26332f;--newbg:#6fd0c0;--newfg:#0b2421;--chbg:#3a3010;--chfg:#f1cf74;--bar:#2b6b66;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px}
+.wrap{max-width:1160px;margin:0 auto}
+h1{font-size:28px;margin:18px 0 6px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px;text-wrap:balance}
+p{margin:0}.lead{color:var(--mut);max-width:70ch}
+section{margin-top:34px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:14px;max-width:80ch;color:var(--mut)}
+.note b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.stat b{display:block;font-size:26px;line-height:1.1;color:var(--teal)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat b{color:#6fd0c0}}
+:root[data-theme="dark"] .stat b{color:#6fd0c0}
+.stat span{display:block;color:var(--mut);font-size:13.5px;margin-top:4px}
+.stat i{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:6px;opacity:.85}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:26px 18px;margin-top:16px;justify-items:start}
+h2.sec{grid-column:1/-1;margin:14px 0 -8px;padding-top:10px;border-top:1px solid var(--line)}
+h2.sec small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+figure{margin:0;max-width:260px;min-width:0}
+figure.wide{grid-column:1/-1;max-width:none;width:100%}
+figcaption{margin-top:8px;font-size:14px;color:var(--mut)}figcaption b{display:block;color:var(--ink);font-size:15px}
+.nb{display:inline-block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;background:var(--newbg);color:var(--newfg);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:1px}.nb.ch{background:var(--chbg);color:var(--chfg)}
+/* phone mockups: the app's own light palette, independent of page theme */
+.ph{width:260px;height:540px;background:#14171b;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:11.5px;line-height:1.35;color:#17231f}
+.app{background:#eef3f1;color:#17231f;height:100%;display:flex;flex-direction:column}
+.top{background:#0e3b3a;color:#fff;padding:9px;display:flex;align-items:center;gap:6px}
+.top h3{font-size:13px;margin:0;flex:1}.top i{font-style:normal;background:rgba(255,255,255,.16);border-radius:7px;padding:3px 7px}.top .x{background:#b4233f}
+.body{flex:1;overflow:hidden;padding:9px}
+.card{background:#fff;border:1px solid #d6e0dc;border-radius:11px;padding:8px;margin-bottom:6px}
+.card h4{font-size:12.5px;margin:0 0 2px}.card p{margin:0 0 4px;color:#56645f}
+.big{background:#fff;border:1px solid #d6e0dc;border-left:5px solid #0e3b3a;border-radius:11px;padding:9px;margin-bottom:6px}
+.big.e{border-left-color:#b4233f}.big.r{border-left-color:#e0a526}.big b{display:block;font-size:13px}.big span{color:#56645f}
+.btn{display:inline-block;border-radius:8px;padding:5px 9px;background:#0e3b3a;color:#fff;margin:2px 3px 2px 0}.btn.a{background:#b4233f}.btn.g{background:#dbe5e1;color:#17231f}
+.chip{display:inline-block;border:1px solid #9db0a9;background:#fff;border-radius:14px;padding:2px 8px;margin:2px 2px 2px 0;color:#17231f}.chip.on{background:#0e3b3a;color:#fff;border-color:#0e3b3a}
+.inp{border:1px solid #9db0a9;border-radius:8px;padding:5px 8px;background:#fff;color:#7a8883;margin:3px 0 4px}
+.tabs{display:flex;gap:3px;margin-bottom:6px}.tabs span{flex:1;text-align:center;padding:4px;border-radius:8px;background:#dbe5e1}.tabs .on{background:#0e3b3a;color:#fff}
+.tag{display:inline-block;font-size:10px;background:#dbe5e1;border-radius:5px;padding:1px 5px;margin-right:3px;color:#17231f}
+.bub{background:#fff;border:1px solid #d6e0dc;border-radius:10px;padding:6px;margin:4px 0}.bub.u{background:#0e3b3a;color:#fff;margin-left:26px}
+.code{font-size:20px;font-weight:700;letter-spacing:2px;background:#fff7e0;border:2px dashed #e0a526;border-radius:10px;padding:8px;text-align:center}
+.danger{background:#fde8ec;border:1px solid #b4233f;border-radius:10px;padding:7px;margin-bottom:6px}
+.warn{background:#fff7e0;border:1px solid #e0a526;border-radius:10px;padding:7px;margin-bottom:6px}
+.log{color:#56645f;margin:2px 0}
+.row{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #e3ebe8}.row:last-child{border-bottom:0}
+.sw{display:inline-block;width:26px;height:14px;border-radius:8px;background:#9db0a9;position:relative;flex:none}.sw.on{background:#0e3b3a}.sw:after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff}.sw.on:after{left:14px}
+.calc{height:100%;display:flex;flex-direction:column;background:#14171b}.disp{flex:1;display:flex;align-items:flex-end;justify-content:flex-end;padding:16px;color:#f2f2f2;font-size:42px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px 10px 16px}.keys span{height:42px;border-radius:21px;background:#2b3037;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}.keys .op{background:#e0a526;color:#14171b}.keys .fn{background:#59616b}.keys .z{grid-column:span 2}
+.sms{background:#e9ecef;height:100%;display:flex;flex-direction:column}.sms .body{background:#e9ecef}
+.fp{background:#1f2a24;color:#c9f2d0;font-family:ui-monospace,Menlo,monospace;border-radius:8px;padding:9px;margin:6px 0;line-height:1.5}
+.dash{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink)}
+.dash .bar{background:var(--bar);color:#fff;padding:12px 16px;font-weight:700}
+.dash table{min-width:720px}
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;background:#fde8ec;color:#8f1b31}.pill.ok{background:#dcefe6;color:#14543a}.pill.w{background:#fff1cc;color:#7a5600}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;padding:16px}
+.ins h4{margin:0 0 8px;font-size:14px}
+.br{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.br span.t{height:12px;background:var(--tealsoft);border-radius:6px;overflow:hidden}.br span.t i{display:block;height:100%;background:var(--bar);border-radius:6px}
+.br em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.steps b{display:block;margin-bottom:3px}
+a{color:inherit}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Safe Space: every screen</h1>
+<p class="lead">A hidden, survivor-controlled app for women and girls in Ethiopia. It looks like a calculator, works offline, and follows the survivor's journey: stay safe, get care, report on her terms, find justice, rebuild. All data shown is fictional. Amharic text is a draft for a native speaker to check.</p>
+<div class="note"><b>What changed in this version.</b> 16 new screens fill gaps named in the workshop slides: online abuse and phone surveillance, a safety plan, health care within hours, rights in plain language, one-consent referrals, rebuilding, no-smartphone access, and anonymous data for policy. Four existing screens were corrected or extended. Hotline numbers now match the slides (7711 is EWLA, not a general helpline). The long EWLA number and the named One Stop Center were unverified, so they are replaced with examples. Please confirm every number with the provider before the demo.</div>
+</header>
+
+<section>
+<h2>The problem the slides describe</h2>
+<p class="lead">Figures from the workshop deck. Safe Space is built to act on these, not to repeat them.</p>
+<div class="stats">
+<div class="stat"><b>840 million</b><span>women have experienced physical or sexual violence in their lifetime</span><i>Slide 12, Magnitude</i></div>
+<div class="stat"><b>28%</b><span>of women in Sub-Saharan Africa have experienced online violence</span><i>Slide 12, Magnitude</i></div>
+<div class="stat"><b>55%</b><span>of Ethiopian women aged 15–49 think a husband is justified in hitting his wife for at least one reason</span><i>Slide 14, Ethiopia context</i></div>
+<div class="stat"><b>10%</b><span>of internet-using children aged 10–17 faced serious online sexual exploitation or abuse</span><i>Slide 14, Ethiopia context</i></div>
+</div>
+</section>
+
+<section>
+<h2>Gaps from the slides, and how Safe Space answers them</h2>
+<div class="tw"><table>
+<tr><th>Gap named in the slides</th><th>What Safe Space does</th><th>Screens</th></tr>
+<tr><td>Low awareness of laws; no comprehensive GBV law</td><td>Rights in plain language and an Amharic assistant that answers only from vetted guidance</td><td>Know your rights, Ask in Amharic</td></tr>
+<tr><td>Limited services and weak referral pathways</td><td>Share once with several services, with consent per service. Offline directory with a “last checked” date</td><td>Share once, Directory</td></tr>
+<tr><td>No systematic data to inform policy</td><td>Anonymous counts for planners, with small groups hidden</td><td>Anonymous insights</td></tr>
+<tr><td>Technology-facilitated violence: sextortion, doxing, deepfakes, stalking</td><td>Check whether the phone is watched. Guided steps for each online abuse type. Under-18 route</td><td>Is this phone watched, Online abuse help, Language and access</td></tr>
+<tr><td>Harmful norms, victim blaming</td><td>A guide for friends and family that focuses on listening and safety</td><td>Helping a friend</td></tr>
+<tr><td>Needs fall in four areas: health, psychosocial, legal, safety. The journey is not linear</td><td>Get help is organised by those four areas. A Rebuild path covers recovery, income and peer support</td><td>Guide me, Health first, Rebuild</td></tr>
+<tr><td>Do No Harm, safety and confidentiality</td><td>Calculator disguise, quick exit, user-set codes, on-device encryption, one-tap erase</td><td>Calculator, Quick exit, Privacy and erase</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>Screens</h2>
+<p class="lead">Grouped by where the survivor is in her journey. “New” screens are not in the clickable prototype yet. “Updated” screens existed and changed.</p>
+<main class="grid" id="g"></main>
+</section>
+
+<section>
+<h2>Risks and how the design handles them</h2>
+<div class="tw"><table>
+<tr><th>Risk</th><th>Design response</th></tr>
+<tr><td>The abuser finds the app</td><td>Calculator disguise, no app name on the icon, quick exit, wrong codes just calculate, notifications off by default</td></tr>
+<tr><td>The phone is shared or monitored</td><td>Phone-watch check on first use. Advice to use another phone. SMS alerts need no app on the contact's phone</td></tr>
+<tr><td>The AI gives wrong or harmful advice</td><td>Answers only from vetted guidance. Marks what it could not find. Danger words show the hotline and a “talk to a person” button. Native-speaker review of all Amharic</td></tr>
+<tr><td>A provider learns who she is without consent</td><td>Anonymous by default. Each field shared separately. Access log she can read. Reports are never sent without her pressing Send</td></tr>
+<tr><td>Service details are out of date</td><td>Every entry shows a “last checked” date and has a named partner owner, reviewed monthly</td></tr>
+<tr><td>No data, no smartphone, low literacy</td><td>Offline first. SMS and USSD path. Read-aloud and voice input. Low-data mode</td></tr>
+<tr><td>The user is a child</td><td>Under-18 route to child protection, with a plain explanation of who may need to be told</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>Suggested pilot</h2>
+<div class="steps">
+<div><b>1. Check with the people who know</b>Review the screens with a legal aid group, a One Stop Center and a native Amharic speaker. Confirm hotlines and the wording of every health and legal statement.</div>
+<div><b>2. Build the core</b>Calculator entry, emergency tools, report, offline directory and safety plan first. AI features and the provider dashboard come after the core works offline.</div>
+<div><b>3. Pilot in one city</b>Run with one partner during the 16 Days of Activism (25 November to 10 December). Measure reports received, replies sent and how often evidence was handed to a provider.</div>
+</div>
+</section>
+</div>
+
+<script>
+const keys=`<div class="keys">${['C|fn','⌫|fn','%|fn','÷|op','7','8','9','×|op','4','5','6','−|op','1','2','3','+|op','0|z','.','=|op'].map(k=>{const[a,c]=k.split('|');return`<span class="${c||''}">${a}</span>`}).join('')}</div>`;
+const app=(t,inner,back=1)=>`<div class="app"><div class="top">${back?'<i>‹ Back</i>':''}<h3>${t}</h3><i class="x">Exit</i></div><div class="body">${inner}</div></div>`;
+const chips=(a,on=[])=>a.map(x=>`<span class="chip${on.includes(x)?' on':''}">${x}</span>`).join('');
+const q=t=>`<div class="card"><p style="margin:0 0 3px;color:#17231f">${t}</p><span class="chip on">Yes</span><span class="chip">No</span></div>`;
+const sw=(t,on)=>`<div class="row"><span>${t}</span><span class="sw${on?' on':''}"></span></div>`;
+const fl={n:'<span class="nb">new</span>',u:'<span class="nb ch">updated</span>'};
+const S=[
+['sec','Entry','Disguise, setup and privacy, done while she is safe'],
+['Calculator disguise','A normal, working calculator. Typing her open code then = opens the hidden app. Wrong codes just calculate.',`<div class="calc"><div class="disp">7351</div>${keys}</div>`,''],
+['Safe Space home','Four sections and three small tools. “Exit” is always visible and returns to the calculator in one tap.',app('Safe Space',`<div class="card"><p>Only you can see this. Press Exit at any time to return to the calculator.</p></div><div class="big e"><b>Emergency · አስቸኳይ</b><span>Share location, record, save evidence, timer</span></div><div class="big r"><b>Report · ሪፖርት</b><span>Tell a provider what happened, on your terms</span></div><div class="big"><b>Get help · ድጋፍ</b><span>Health, safety, legal and emotional support</span></div><div class="card"><span class="chip">Safety plan</span><span class="chip">My rights</span><span class="chip">Is my phone watched?</span><span class="chip">Rebuild</span></div>`,0),'u'],
+['First-time setup','Done in advance, on a safe phone: trusted contacts, her own codes, and exactly what each alert may share. Starts with language and a phone check.',app('Set up',`<div class="card"><h4>Language</h4>${chips(['አማርኛ','Afaan Oromoo','ትግርኛ','English'],['አማርኛ'])}</div><div class="card"><h4>Trusted contacts</h4><div class="inp">Contact A · 09•• ••• •••</div><div class="inp">Contact B · 09•• ••• •••</div></div><div class="card"><h4>Your codes</h4><div class="inp">Open code: ••••</div><div class="inp">Cancel code: ••••</div></div><div class="card"><h4>Alerts may share</h4>${chips(['Location','Message','Evidence link'],['Location','Message'])}</div><span class="btn g">Check this phone first ›</span>`),'u'],
+['Quick exit and disguise','Controls for a bad moment. Leaving the app should leave no trace on screen or in recent apps.',app('Quick exit',`<div class="card">${sw('Shake phone to exit',1)}${sw('Hide from recent apps',1)}${sw('Silent: no sound or vibration',1)}${sw('Show notifications',0)}</div><div class="card"><h4>Disguise</h4><p>Icon and name: Calculator</p><p>Wrong code: acts as a real calculator</p><div class="inp">Decoy code (optional)</div></div><div class="card"><h4>Panic erase</h4><p>Hold the C key for 5 seconds to erase everything on this phone.</p></div>`),'n'],
+['Privacy and erase','She sees what is stored, who saw it, and can erase it in one step. Nothing leaves the phone unless she shares it.',app('Privacy',`<div class="card"><h4>Stored on this phone</h4><div class="row"><span>Evidence items</span><b>3</b></div><div class="row"><span>Notes</span><b>1</b></div><div class="row"><span>Drafts</span><b>0</b></div><p style="margin-top:4px">All encrypted. The key is made from your open code.</p></div><div class="card"><h4>Auto-delete</h4>${chips(['Never','30 days','1 year'],['1 year'])}</div><div class="card"><h4>Who saw what</h4><div class="log">1 Dec · Crisis center · Report BE-7KQ-2XP</div><div class="log">No other access</div></div><span class="btn a">Erase everything</span>`),'n'],
+['sec','Emergency','Four actions, each works offline'],
+['Emergency menu','Four actions on one screen, with a direct call to the police. Each works offline, using SMS when there is no data.',app('Emergency',`<div class="danger"><b>In danger now?</b> Call 991 (police)<br><span class="btn a">Call 991</span></div><div class="card"><h4>Share my location</h4><p>Sends it to your trusted contacts.</p><span class="btn a">Send location now</span></div><div class="card"><h4>Record</h4><span class="btn">Start recording</span></div><div class="card"><h4>Evidence</h4><div class="inp">Write a note…</div><span class="btn">Save note</span><span class="btn g">Add photo</span></div>`),'u'],
+['Recording and evidence','Audio and photos are encrypted on the phone and timestamped. The list shows what is saved.',app('Emergency',`<div class="card"><h4>Record</h4><span class="btn a">Stop recording</span> <b>0:42</b></div><div class="card"><h4>Evidence</h4><div class="log">• Audio recording, 0:42</div><div class="log">• Photo, saved with timestamp</div><div class="log">• Note: He took my phone at 8 pm</div></div><div class="card"><h4>Activity</h4><div class="log">20:14 · Location sent to 2 contacts</div><div class="log">20:12 · Recording started</div></div>`),''],
+['Check-in timer','If she does not cancel in time, trusted contacts are alerted. Only her cancel code stops it.',app('Emergency',`<div class="card"><h4>Check-in timer</h4><p>Alerts your contacts if you do not cancel.</p><div style="font-size:30px;font-weight:700">1:42:10</div><div class="inp">Enter cancel code</div><span class="btn">Cancel timer</span></div><div class="card"><h4>Alert will send</h4><p>Location and message to Contact A and Contact B.</p></div>`),''],
+['What her contact receives','The alert is a plain SMS, so her contact needs no app. The contact can answer with one word, and she sees the reply.',`<div class="sms"><div class="app" style="background:#e9ecef"><div class="top" style="background:#3a4750"><h3>Messages · Contact A</h3></div><div class="body"><div class="bub"><b>Alert from your friend</b><br>She may be in danger. Last location: maps link. Sent 20:14.<br>Reply 1 if you are going to her, 2 if you called the police, 3 if you cannot help.</div><div class="bub u" style="margin-right:0">1</div><div class="bub">Thank you. We told her you are on your way. Please do not confront anyone. Call 991 if you can.</div><div class="card" style="margin-top:8px"><h4>She sees on her phone</h4><p>20:15 · Contact A is coming</p></div></div></div></div>`,'n'],
+['sec','Safety plan','Safety and security, the first of the four need areas'],
+['Danger check','Four private questions. If the answers point to higher danger, the next screen leads with the safety plan.',app('Danger check',`<div class="card"><p>Answer only if it is safe to. Nothing is saved unless you choose.</p></div>${q('Has the violence become more frequent or worse lately?')}${q('Has he choked you or threatened to kill you?')}${q('Does he have a weapon, or can he get one?')}${q('Does he watch your phone or your movements?')}<div class="danger"><b>Higher danger.</b> Make your safety plan now, and keep 991 ready.<br><span class="btn a">Open my safety plan</span></div>`),'n'],
+['My safety plan','Built in advance and kept encrypted. It covers where to go, what to take, and a code word for her contacts.',app('Safety plan',`<div class="card"><h4>Where I can go</h4><div class="inp">Safe place 1 · sister's home</div><div class="inp">Safe place 2 · add</div></div><div class="card"><h4>Go-bag, ready to grab</h4><div class="log">☑ ID and children's documents</div><div class="log">☑ Medicine and charger</div><div class="log">☐ Some cash, kept hidden</div><div class="log">☐ Copy of evidence list</div></div><div class="card"><h4>Code word for contacts</h4><div class="inp">Word that means “come now”</div></div><div class="card"><h4>Children</h4><p>Who to call, where to meet.</p></div>`),'n'],
+['sec','Digital safety','Technology-facilitated GBV: stalking, sextortion, doxing, deepfakes'],
+['Is this phone watched?','A short checklist for signs of monitoring. If any is yes, she is advised to use another phone and to plan before changing anything.',app('Phone check',`<div class="card"><p>Tick what is true. This stays on your phone.</p></div><div class="card"><div class="log">☑ Someone knows my phone password</div><div class="log">☑ My location is shared with him</div><div class="log">☐ Apps I did not install</div><div class="log">☐ He knows things I only wrote in private</div><div class="log">☐ Battery drains fast</div></div><div class="warn"><b>Signs found.</b> Use a different phone for sensitive searches. Removing watching software can alert him, so plan your safety first.</div><span class="btn">Open safety plan</span>`),'n'],
+['Online abuse help','Pick what happened. Each type has its own short steps. Nothing is sent from here.',app('Online abuse',`<div class="card"><h4>What happened?</h4>${chips(['Sextortion','Images shared','Fake or edited images','Address posted','Threats','Fake profile'],['Sextortion'])}</div><div class="card"><h4>If someone threatens to share images unless you pay or obey</h4><div class="log">1. Do not pay. Payment rarely ends it.</div><div class="log">2. Do not delete. Save the messages.</div><div class="log">3. Capture the profile, link and time.</div><div class="log">4. Report the account to the platform.</div><span class="btn">Save as evidence</span><span class="btn g">Get legal help</span></div><div class="warn">Under 18? There is a safer route for you. <b>Tap here.</b></div>`),'n'],
+['sec','Report','Her words, her consent, her choice of who receives it'],
+['Report form','She chooses what to tell, who receives it, and whether to stay anonymous. Online abuse now has its own types. Nothing sends without her consent.',app('Report',`<div class="card"><h4>What happened?</h4>${chips(['Physical','Sexual','Emotional','Economic','Online','Stalking','Sextortion'],['Physical','Emotional'])}<div class="inp">In your own words (optional)</div></div><div class="card"><h4>Who should receive it?</h4>${chips(['Crisis center','Legal aid','Helpline','Health clinic'],['Crisis center'])}</div><div class="card"><h4>Is the person under 18?</h4>${chips(['No','Yes'],['No'])}</div><div class="card">${chips(['Send anonymously','Attach evidence (3)'],['Send anonymously','Attach evidence (3)'])}<br><span class="btn">Send report</span></div>`),'u'],
+['Report in your own words','She speaks or types in Amharic, in any order. The AI drafts a structured report. It marks what it could not find instead of guessing, and nothing is sent until she presses Send.',app('Report',`<div class="card"><h4>Tell us what happened</h4><div class="inp">ትናንት ማታ ባሌ ስልኬን ወሰደ፤ ደበደበኝም። ገንዘብም አይሰጠኝም። እርዳታ እፈልጋለሁ።</div><span class="btn a">● Speak</span><span class="btn g">Type</span></div><div class="card"><h4>Draft report · check and edit</h4><p><b>Type:</b> Physical, Economic, Emotional</p><p><b>When:</b> Last night</p><p><b>Where:</b> <i>Not mentioned. Add?</i></p><p><b>What you need:</b> <i>Not mentioned. Choose:</i><br>${chips(['Health','Psychosocial','Legal','Safety'])}</p><span class="tag">AI draft</span><span class="tag">Tap any line to edit</span></div><span class="btn">Send report</span><span class="btn g">Edit first</span>`),'n'],
+['Share once, with consent per service','Instead of retelling her story to each service, she picks who gets which part. Each service sees only what it needs.',app('Share once',`<div class="card"><h4>Who should get your report?</h4><div class="row"><span><b>Health clinic</b><br>Injuries and dates only</span><span class="sw on"></span></div><div class="row"><span><b>Legal aid</b><br>Full report and evidence</span><span class="sw on"></span></div><div class="row"><span><b>Safe house</b><br>Safety needs, no name</span><span class="sw"></span></div></div><div class="card"><h4>How they may reach you</h4>${chips(['Case code only','SMS, plain words','Phone call'],['SMS, plain words'])}</div><div class="card"><h4>After sending</h4><div class="log">Health clinic · ✓ Received</div><div class="log">Legal aid · • Waiting</div></div>`),'n'],
+['Case code and status','No name needed. The code lets her check for a reply later. She can hide it on screen and choose how replies reach her.',app('Report sent',`<div class="card"><h4>Your case code</h4><div class="code">BE-7KQ-2XP</div><p style="margin-top:6px">Keep this code. It lets you check for a reply without giving your name.</p><span class="chip">Hide code</span><span class="chip">Write it down</span></div><div class="card"><h4>Status</h4><p>✓ Received by Crisis center<br>✓ Reviewed by a caseworker<br>• Reply waiting for you</p></div><div class="card"><h4>Is it safe to send a reply?</h4>${chips(['In the app only','SMS with code word'],['In the app only'])}</div>`),'u'],
+['sec','Get help','The four need areas from the slides: health, psychosocial, legal, safety'],
+['Guide me','Gentle questions, then a short list of real options. Danger comes first. The four choices match the four areas of survivor need.',app('Get help',`<div class="tabs"><span class="on">Guide me</span><span>Ask</span><span>Directory</span></div><div class="danger"><b>Call now:</b> 991 police · 7711 EWLA</div><div class="card"><h4>What do you need most?</h4>${chips(['Health','Psychosocial','Legal','Safety'],['Legal'])}</div><div class="card"><h4>Women’s Legal Aid Clinic (example)</h4><p>Mon–Fri 8:30–17:30</p><span class="tag">Free</span><span class="tag">Female staff</span><span class="tag">Checked 1 Dec</span></div>`),'u'],
+['Health first','Some treatments work best soon after an assault. She sees plain steps and nearby clinics before anything else.',app('Health',`<div class="warn"><b>As soon as you can.</b> Some medicines work best within 72 hours, so go early if you can. You may go later, too.</div><div class="card"><h4>A clinic can give</h4><div class="log">• Treatment for injuries</div><div class="log">• Emergency contraception</div><div class="log">• Medicine to prevent HIV and other infections</div><div class="log">• Tetanus and hepatitis B protection</div></div><div class="card"><h4>If you may report later</h4><p>Try not to wash or change clothes before the visit. Ask the clinic to record injuries.</p></div><div class="card"><h4>One Stop Center (example)</h4><span class="tag">24 hours</span><span class="tag">Free</span><span class="tag">Checked 1 Dec</span></div>`),'n'],
+['Ask in Amharic','An assistant that answers only from vetted guidance, in her language. It never asks for her name. If it sees danger it shows the hotline and offers a person.',app('Get help',`<div class="tabs"><span>Guide me</span><span class="on">Ask</span><span>Directory</span></div><div class="bub u">መብቶቼ ምንድን ናቸው?</div><div class="bub">በኢትዮጵያ ህግ አስገድዶ መድፈር እና የቤት ውስጥ ጥቃት ወንጀል ነው። የትኛውን አገልግሎት መጠቀም እንደምትፈልጊ የመምረጥ መብት አለሽ።</div>${chips(['Free legal help?','Must I go to police?'])}<div class="danger" style="margin-top:6px"><b>If you are in danger now</b>, call 991.<br><span class="btn a">Talk to a person</span></div><span class="tag">Answers come from vetted guidance</span>`),'u'],
+['Know your rights','Plain-language cards on what the law says and what she can choose. Drawn from the national legal framework in the slides.',app('My rights',`<div class="card"><h4>The law protects you</h4><p>The Criminal Code (2004) treats rape and domestic violence as crimes. It also covers early marriage, trafficking and harmful traditional practices.</p></div><div class="card"><h4>At work</h4><p>Workplace sexual harassment is prohibited under Labour Proclamation 1156/2019.</p></div><div class="card"><h4>Free legal aid</h4><p>Legal aid services can explain your options at no cost.</p></div><div class="card"><h4>You choose</h4><p>You decide which services to use and when. Safe Space never reports for you.</p></div><span class="tag">To be checked by a lawyer</span>`),'n'],
+['Directory','Hotlines and services in one list, stored on the phone so it works offline. Filters include accessibility. Each entry shows when it was last checked.',app('Get help',`<div class="tabs"><span>Guide me</span><span>Ask</span><span class="on">Directory</span></div><div class="card"><h4>Hotlines</h4><p><b>991</b> Police<br><b>7711</b> EWLA<br><b>8844</b> MSI<br><b>9043</b> EliDA<br><b>8797</b> Anti-trafficking</p><span class="tag">Checked 1 Dec</span></div><div class="card">${chips(['Near me','Free','Female staff','24 hours','Accessible'],['Free'])}</div><div class="card"><h4>One Stop Center (example)</h4><span class="tag">24 hours</span><span class="tag">Free</span><span class="tag">Accessible</span></div><div class="card"><h4>Safe Haven Shelter (example)</h4><p>Address shared after referral</p></div>`),'u'],
+['sec','Rebuild and reach','Recovery, helping others, and access for every woman and girl'],
+['Evidence timeline','Saved recordings, photos and notes are arranged by date. The AI transcribes audio and labels its own transcripts as possibly wrong. She picks which items to hand to a provider.',app('Evidence timeline',`<div style="border-left:3px solid #0e3b3a;padding-left:9px;margin-left:4px"><div class="card"><b>Mon 30 Nov, 20:12</b><p>Audio, 0:42<br><i>“…give me the phone, now…”</i></p><span class="tag">AI transcript, may contain errors</span><br>${chips(['Include'],['Include'])}</div><div class="card"><b>Mon 30 Nov, 20:20</b><p>Photo, saved with timestamp</p>${chips(['Include'],['Include'])}</div><div class="card"><b>Tue 1 Dec, 08:05</b><p>Note: He took my phone at 8 pm.</p>${chips(['Include'])}</div></div><span class="btn">Share 2 items with provider</span><span class="btn g">Download</span>`),'n'],
+['Rebuild','Healing is not a straight line. She can move between steps. Covers counselling, peer support, income and money safety.',app('Rebuild',`<div class="card"><h4>Your path</h4><div class="log">✓ Recognised what is happening</div><div class="log">✓ Got immediate care</div><div class="log"><b>● Healing and emotional support</b></div><div class="log">○ Legal steps</div><div class="log">○ Income and independence</div></div><div class="card"><h4>Talk to someone</h4><p>Counselling, or a peer group moderated by trained staff.</p><span class="btn">Find counselling</span></div><div class="card"><h4>Money and work</h4><p>Skills, savings and safe ways to keep your own money.</p><span class="btn g">See options</span></div>`),'n'],
+['Helping a friend','For a friend, sister or neighbour. It teaches listening and safety, and never asks her to leave or to confront anyone.',app('Support someone',`<div class="card"><h4>Do</h4><div class="log">• Listen. Believe her.</div><div class="log">• Ask what she needs, then follow her lead.</div><div class="log">• Help her think about her safety.</div><div class="log">• Show her the services list.</div></div><div class="card"><h4>Do not</h4><div class="log">• Blame her or ask why she stayed.</div><div class="log">• Confront the abuser.</div><div class="log">• Share her story with others.</div></div><span class="btn">Open the directory</span>`),'n'],
+['Language and access','Her language, voice and large text. A separate, gentler path for girls under 18.',app('Language and access',`<div class="card"><h4>Language</h4>${chips(['አማርኛ','Afaan Oromoo','ትግርኛ','Soomaali','English'],['አማርኛ'])}</div><div class="card">${sw('Read screens aloud',1)}${sw('Speak instead of typing',1)}${sw('Large text',0)}${sw('Low-data mode',1)}</div><div class="card"><h4>I am under 18</h4><p>You can get help too. We will explain who may need to be told, before you share anything.</p><span class="btn">Show me</span></div>`),'n'],
+['No smartphone: SMS and USSD','A basic phone can still reach help. The menu is numbers only. The short code shown is a placeholder to be agreed with a telecom partner.',`<div class="sms"><div class="app" style="background:#1f2a24"><div class="top" style="background:#2a3a31"><h3>Basic phone · example</h3></div><div class="body" style="background:#1f2a24;color:#c9f2d0"><div class="fp">Dial *XXX#<br><br>1 Emergency<br>2 Report<br>3 Find help<br>4 My case<br>0 Language</div><div class="fp">3 Find help<br><br>1 Health<br>2 Safety<br>3 Legal<br>4 Talk to someone</div><div style="font-size:11px;opacity:.8">Replies use plain words. No sensitive detail in the text.</div></div></div></div>`,'n'],
+['sec','Provider and policy side','What providers and planners can see'],
+['wide','Where reports land','Providers see only what the survivor chose to share. Replies go to her case code, so she stays in control of whether she is identified. New columns show referral and a safe way to contact her.',`<div class="dash"><div class="bar">Provider dashboard · Crisis center (fictional data)</div><div class="tw" style="border:0;border-radius:0;margin:0"><table><tr><th>Case code</th><th>Type</th><th>Received</th><th>Evidence</th><th>Safe contact</th><th>Needs</th><th>Referred to</th><th>Status</th></tr><tr><td>BE-7KQ-2XP</td><td>Physical, emotional</td><td>20:31</td><td>3 items</td><td>Case code only</td><td>Legal, safety</td><td>Legal aid</td><td><span class="pill">New</span></td></tr><tr><td>BE-4MD-9LT</td><td>Online, sextortion</td><td>Yesterday</td><td>1 item</td><td>SMS, plain words</td><td>Safety, psychosocial</td><td>None yet</td><td><span class="pill w">In review</span></td></tr><tr><td>BE-2RZ-6AC</td><td>Economic</td><td>2 days ago</td><td>None</td><td>Phone, with consent</td><td>Legal</td><td>Legal aid</td><td><span class="pill ok">Replied</span></td></tr></table></div></div>`,'u'],
+['wide','Anonymous insights','The slides say Ethiopia lacks systematic GBV data. Safe Space can give planners counts, never identities. Any group under 5 reports is hidden. Only reports the survivor agreed to count are included.',`<div class="dash"><div class="bar">Insights for planners · last 30 days (fictional data)</div><div class="ins"><div><h4>Reports by type</h4><div class="br"><span>Physical</span><span class="t"><i style="width:78%"></i></span><em>78</em></div><div class="br"><span>Emotional</span><span class="t"><i style="width:64%"></i></span><em>64</em></div><div class="br"><span>Economic</span><span class="t"><i style="width:41%"></i></span><em>41</em></div><div class="br"><span>Online</span><span class="t"><i style="width:33%"></i></span><em>33</em></div><div class="br"><span>Sexual</span><span class="t"><i style="width:27%"></i></span><em>27</em></div></div><div><h4>Needs requested</h4><div class="br"><span>Legal</span><span class="t"><i style="width:70%"></i></span><em>70</em></div><div class="br"><span>Safety</span><span class="t"><i style="width:55%"></i></span><em>55</em></div><div class="br"><span>Psychosocial</span><span class="t"><i style="width:48%"></i></span><em>48</em></div><div class="br"><span>Health</span><span class="t"><i style="width:36%"></i></span><em>36</em></div></div><div><h4>Service gaps</h4><div class="br"><span>No reply yet</span><span class="t"><i style="width:22%"></i></span><em>22</em></div><div class="br"><span>No service near</span><span class="t"><i style="width:12%"></i></span><em>12</em></div><div class="br"><span>Regions hidden</span><span class="t"><i style="width:8%"></i></span><em>3</em></div></div></div></div>`,'n']
+];
+let n=0;
+document.getElementById('g').innerHTML=S.map(s=>{
+ if(s[0]==='sec')return`<h2 class="sec">${s[1]}<small>${s[2]}</small></h2>`;
+ const wide=s[0]==='wide';const a=wide?s.slice(1):s;n++;
+ const cap=`<figcaption><b>${n}. ${a[0]}${fl[a[3]]||''}</b>${a[1]}</figcaption>`;
+ return wide?`<figure class="wide">${a[2]}${cap}</figure>`:`<figure><div class="ph">${a[2]}</div>${cap}</figure>`;
+}).join('');
+</script>
+
+</body></html>
