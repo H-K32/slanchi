@@ -45,11 +45,13 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env` first.
-The Vite dev server proxies `/api` requests to the backend at `http://localhost:8000`.
-The calculator/unlock and status-check screens are a browser demo: the unlock
-code is held only in page memory, and Exit returns to the calculator view without
-closing or concealing the browser.
+Copy `.env.example` to `api/.env` and `app/.env.example` to `app/.env`. The
+frontend's `VITE_API_URL` should point to the backend, normally
+`http://localhost:8000`.
+
+The calculator unlock is a browser demo: its user-selected code stays only in
+page memory and resets on refresh. Exit returns to the calculator screen; it
+does not close or conceal the browser.
 
 ## Team rules
 - One person per area. Small commits. `main` always runs.

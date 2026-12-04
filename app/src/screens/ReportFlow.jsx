@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import DangerStep from './report/DangerStep.jsx';
+import TypesStep from './report/TypesStep.jsx';
+import NeedsStep from './report/NeedsStep.jsx';
+import DetailsStep from './report/DetailsStep.jsx';
+import SuggestionsStep from './report/SuggestionsStep.jsx';
+import SendStep from './report/SendStep.jsx';
+
+const STEPS = ['danger', 'types', 'needs', 'details', 'suggestions', 'send'];
+
+const EMPTY_FORM = {
+  types: [],
+  details: '',
+  needs: [],
+  when: '',
+  where: '',
+  region: 'other',
+  under_18: false,
+  within_72h: false,
+};
+
+export default function ReportFlow({ onSuccess }) {
+  const [step, setStep] = useState(0);
+  const [inDanger, setInDanger] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [receiver, setReceiver] = useState('');
+
+  function change(field, value) {
+    setForm(f => ({ ...f, [field]: value }));
+  }
+
+  function next() { setStep(s => s + 1); }
+  function back() { setStep(s => s - 1); }
+
+  const current = STEPS[step];
+
+  if (current === 'danger') return (
+    <DangerStep inDanger={inDanger} onChange={setInDanger} onNext={next} />
+  );
+  if (current === 'types') return (
+    <TypesStep types={form.types} details={form.details} onChange={change} onNext={next} onBack={back} />
+  );
+  if (current === 'needs') return (
+    <NeedsStep needs={form.needs} onChange={change} onNext={next} onBack={back} />
+  );
+  if (current === 'details') return (
+    <DetailsStep form={form} types={form.types} onChange={change} onNext={next} onBack={back} />
+  );
+  if (current === 'suggestions') return (
+    <SuggestionsStep
+      form={form}
+      inDanger={inDanger}
+      receiver={receiver}
+      onReceiverChange={setReceiver}
+      onNext={next}
+      onBack={back}
+    />
+  );
+  if (current === 'send') return (
+    <SendStep form={form} inDanger={inDanger} receiver={receiver} onSuccess={onSuccess} onBack={back} />
+  );
+
+  return null;
+}

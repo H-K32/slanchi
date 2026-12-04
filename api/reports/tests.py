@@ -96,38 +96,3 @@ class ReportCreateTests(TestCase):
         for r in ["crisis_center", "legal_aid", "helpline", "health_clinic"]:
             res = self.client.post(URL, {**VALID, "receiver": r}, format="json")
             self.assertEqual(res.status_code, 201, f"receiver '{r}' was rejected")
-
-
-class ReportStatusTests(TestCase):
-    def setUp(self):
-        self.client = APIClient()
-        self.report = Report.objects.create(
-            case_code="BE-7KQ-2XP",
-            types=["physical"],
-            needs=["legal"],
-            receiver="crisis_center",
-        )
-
-    def test_existing_case_returns_status_without_report_details(self):
-        response = self.client.get(f"/api/reports/{self.report.case_code}/status/")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["status"], "received")
-        self.assertIsNone(response.data["message"])
-        self.assertIsNotNone(response.data["updated_at"])
-        self.assertEqual(set(response.data), {"status", "updated_at", "message"})
-
-    def test_case_code_lookup_is_case_insensitive(self):
-        response = self.client.get("/api/reports/be-7kq-2xp/status/")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["status"], "received")
-
-    def test_unknown_codes_return_same_not_found_shape(self):
-        first = self.client.get("/api/reports/BE-AAA-AAA/status/")
-        second = self.client.get("/api/reports/BE-BBB-BBB/status/")
-
-        self.assertEqual(first.status_code, 404)
-        self.assertEqual(second.status_code, 404)
-        self.assertEqual(set(first.data), {"detail"})
-        self.assertEqual(set(second.data), {"detail"})

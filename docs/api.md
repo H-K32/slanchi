@@ -218,30 +218,33 @@ Characters are drawn from `A-Z` and `2-9`, with look-alike characters `0`, `O`,
 ### GET /api/reports/{case_code}/status/
 
 Check a report using its case code. No name or authentication is required.
-Case-code matching is case-insensitive.
+Status checks are limited to 10 requests per minute per IP address.
 
 **Success response — 200 OK**
 
 ```json
 {
+  "case_code": "BE-7KQ-2XP",
   "status": "received",
-  "updated_at": "2026-12-03T19:07:00Z",
-  "message": null
+  "reply": null
 }
 ```
 
-`status` is `received`, `reviewed`, or `replied`. Provider replies are not
-implemented yet, so `message` is currently `null`.
+`status` is `received`, `in_review`, or `replied`. `reply` is `null` until a
+provider has sent a response. The endpoint never returns report details or
+contact information.
 
 **Unknown code — 404 Not Found**
 
 ```json
 {
-  "detail": "Not found."
+  "case_code": "BE-ZZZ-ZZZ",
+  "status": null,
+  "reply": null
 }
 ```
 
-All unknown codes return the same response shape.
+Unknown codes use the same response shape.
 
 ---
 
@@ -255,7 +258,6 @@ These are defined in `docs/api-contract.md` but have no code yet.
 | `PATCH /api/provider/reports/{case_code}/` | Provider updates status and adds a reply |
 | `POST /api/ai/draft/` | AI drafts a structured report from free text or audio |
 | `POST /api/ai/ask/` | AI answers a question from vetted cards |
-| `GET /api/directory/` | Returns fictional service directory for offline caching |
 
 ---
 
