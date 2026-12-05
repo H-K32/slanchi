@@ -49,7 +49,7 @@ describe('Period tracker unlock', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
 
     expect(screen.getByText('+124 ml logged')).toBeInTheDocument();
-    expect(screen.getByText('124 / 2000 ml today')).toBeInTheDocument();
+    expect(screen.getByText('124 / 2000 ml')).toBeInTheDocument();
     expect(screen.queryByText('Report')).not.toBeInTheDocument();
   });
 });
@@ -79,7 +79,7 @@ describe('Period tracker features', () => {
     const next = new Date(now.getFullYear(), now.getMonth(), 29);
     const expected = next.toLocaleDateString('en', { month: 'short', day: 'numeric' });
     expect(screen.getByText(expected)).toBeInTheDocument();
-    expect(screen.getByText('3 days', { exact: false })).toBeInTheDocument();
+    expect(screen.getAllByText('3 days', { exact: false }).length).toBeGreaterThan(0);
   });
 
   it('accumulates water across adds', async () => {
@@ -91,7 +91,7 @@ describe('Period tracker features', () => {
     await userEvent.type(input, '250');
     await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
 
-    expect(screen.getByText('750 / 2000 ml today')).toBeInTheDocument();
+    expect(screen.getByText('750 / 2000 ml')).toBeInTheDocument();
   });
 
   it('does not unlock without a saved code', async () => {
@@ -100,7 +100,7 @@ describe('Period tracker features', () => {
     await userEvent.type(screen.getByLabelText('Water amount (ml)'), '2468');
     await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
 
-    expect(screen.getByText('2468 / 2000 ml today')).toBeInTheDocument();
+    expect(screen.getByText('2468 / 2000 ml')).toBeInTheDocument();
   });
 
   it('keeps marking through month navigation', async () => {
@@ -340,6 +340,11 @@ describe('ProviderDashboard', () => {
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
+        json: async () => ({ receiver: 'legal_aid', label: 'Legal Aid' }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
         json: async () => ([{
           case_code: 'BE-7KQ-2XP',
           types: ['physical'],
@@ -347,7 +352,7 @@ describe('ProviderDashboard', () => {
           when: 'last night',
           where: null,
           details: 'Needs legal aid',
-          region: 'addis_ababa',
+          region: 'Addis Ababa',
           under_18: false,
           receiver: 'legal_aid',
           created_at: '2026-12-05T08:00:00Z',
@@ -367,7 +372,7 @@ describe('ProviderDashboard', () => {
           when: 'last night',
           where: null,
           details: 'Needs legal aid',
-          region: 'addis_ababa',
+          region: 'Addis Ababa',
           under_18: false,
           receiver: 'legal_aid',
           created_at: '2026-12-05T08:00:00Z',
@@ -379,8 +384,8 @@ describe('ProviderDashboard', () => {
       });
 
     render(<ProviderDashboard />);
-    await userEvent.type(screen.getByLabelText('Provider key'), 'change-me');
-    await userEvent.click(screen.getByRole('button', { name: /open dashboard/i }));
+    await userEvent.type(screen.getByLabelText('Access key'), 'change-me');
+    await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
 
     await waitFor(() => expect(screen.getByText('BE-7KQ-2XP')).toBeInTheDocument());
     expect(screen.getByText(/Contact: Anonymous/)).toBeInTheDocument();
@@ -392,18 +397,18 @@ describe('ProviderDashboard', () => {
     await waitFor(() => expect(screen.getByText('Saved.')).toBeInTheDocument());
   });
 
-  it('shows 401 error on invalid provider key', async () => {
+  it('shows 403 error on invalid provider key', async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: false,
-      status: 401,
-      json: async () => ({ detail: 'Invalid or missing provider key.' }),
+      status: 403,
+      json: async () => ({ detail: 'Invalid access key.' }),
     });
 
     render(<ProviderDashboard />);
-    await userEvent.type(screen.getByLabelText('Provider key'), 'wrong');
-    await userEvent.click(screen.getByRole('button', { name: /open dashboard/i }));
+    await userEvent.type(screen.getByLabelText('Access key'), 'wrong');
+    await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
 
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/invalid provider key/i));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/invalid access key/i));
   });
 });
 
@@ -469,10 +474,8 @@ describe('Unlock code persistence and AMH/ENG switch', () => {
 
     // Simulate page reload with a fresh App mount
     render(<App />);
-    for (const digit of '5678') {
-      await userEvent.click(screen.getByRole('button', { name: digit, exact: true }));
-    }
-    await userEvent.click(screen.getByRole('button', { name: '=', exact: true }));
+    await userEvent.type(screen.getByLabelText('Water amount (ml)'), '5678');
+    await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
     expect(screen.getByText('Safe Space')).toBeInTheDocument();
   });
 
