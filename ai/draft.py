@@ -3,6 +3,8 @@ import os
 import urllib.error
 import urllib.request
 import uuid
+from ai.ask import _hotlines_by_phone, detect_danger
+from ai.redact import redact_pii
 
 VALID_TYPES = ("physical", "sexual", "emotional", "economic", "online", "stalking", "sextortion")
 VALID_NEEDS = ("health", "psychosocial", "legal", "safety")
@@ -152,13 +154,14 @@ def _extract_llm(text: str):
     if not api_key:
         return None
 
+    safe_text = redact_pii(text)
     prompt = (
         "Extract ONLY facts explicitly stated in the text into JSON with keys: "
         f"types (subset of {list(VALID_TYPES)}), "
         f"needs (subset of {list(VALID_NEEDS)}), "
         "when (string or null), where (string or null), details (string or null). "
         "Never invent or guess facts; use null or [] when not mentioned.\n\n"
-        f"Text: {text}"
+        f"Text: {safe_text}"
     )
     endpoint = os.environ.get("LLM_API_URL", "https://api.openai.com/v1/chat/completions")
     model = os.environ.get("LLM_MODEL", "gpt-4o-mini")
@@ -196,9 +199,12 @@ def _extract_llm(text: str):
 def build_draft(text: str) -> dict:
     """
     Build a structured report draft from free text without inventing facts.
-    Unknown fields remain null / [] and are listed in `missing`.
+    Runs deterministic danger detection first; unknown fields remain null / []
+    and are listed in `missing`.
     """
     cleaned = text.strip()
+    danger = detect_danger(cleaned)
+    hotlines = _hotlines_by_phone(["991", "907"]) if danger else []
     draft = _extract_llm(cleaned) or _extract_rules(cleaned)
 
     missing = []
@@ -215,4 +221,6 @@ def build_draft(text: str) -> dict:
         "transcript": cleaned,
         "draft": draft,
         "missing": missing,
+        "danger": danger,
+        "hotlines": hotlines,
     }
