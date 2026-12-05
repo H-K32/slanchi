@@ -1,7 +1,8 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi, describe, it, expect, afterEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import App from '../App.jsx';
+import PeriodTracker from '../screens/PeriodTracker.jsx';
 import SendStep from '../screens/report/SendStep.jsx';
 import SuggestionsStep from '../screens/report/SuggestionsStep.jsx';
 import CheckStatus from '../screens/CheckStatus.jsx';
@@ -16,18 +17,24 @@ const BASE_FORM = {
   details: '', region: 'other', under_18: false, within_72h: false,
 };
 
-async function unlockToHome(code = '2468') {
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
+async function setUnlockCode(code) {
   await userEvent.click(screen.getByRole('button', { name: /set unlock code|change unlock code/i }));
   await userEvent.type(screen.getByLabelText('New code'), code);
   await userEvent.type(screen.getByLabelText('Confirm code'), code);
   await userEvent.click(screen.getByRole('button', { name: /save code/i }));
-  for (const digit of code) {
-    await userEvent.click(screen.getByRole('button', { name: digit, exact: true }));
-  }
-  await userEvent.click(screen.getByRole('button', { name: '=', exact: true }));
 }
 
-describe('Calculator unlock', () => {
+async function unlockToHome(code = '2468') {
+  await setUnlockCode(code);
+  await userEvent.type(screen.getByLabelText('Water amount (ml)'), code);
+  await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
+}
+
+describe('Period tracker unlock', () => {
   it('opens Safe Space with the user-selected code, including leading zeroes', async () => {
     render(<App />);
     await unlockToHome('0123');
@@ -35,27 +42,83 @@ describe('Calculator unlock', () => {
     expect(screen.getByText('Report')).toBeInTheDocument();
   });
 
-  it('treats a wrong code as a calculator expression', async () => {
-    window.localStorage.clear();
+  it('treats a wrong code as a normal water log', async () => {
     render(<App />);
-    await userEvent.click(screen.getByRole('button', { name: /set unlock code/i }));
-    await userEvent.type(screen.getByLabelText('New code'), '4321');
-    await userEvent.type(screen.getByLabelText('Confirm code'), '4321');
-    await userEvent.click(screen.getByRole('button', { name: /save code/i }));
-    for (const digit of '0124') {
-      await userEvent.click(screen.getByRole('button', { name: digit, exact: true }));
-    }
-    await userEvent.click(screen.getByRole('button', { name: '=', exact: true }));
+    await setUnlockCode('4321');
+    await userEvent.type(screen.getByLabelText('Water amount (ml)'), '0124');
+    await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
 
-    expect(screen.getByText('124')).toBeInTheDocument();
+    expect(screen.getByText('+124 ml logged')).toBeInTheDocument();
+    expect(screen.getByText('124 / 2000 ml today')).toBeInTheDocument();
     expect(screen.queryByText('Report')).not.toBeInTheDocument();
   });
 });
 
-// ── Exit clears report progress and returns to the calculator ─────────────────
+// ── Tracker features work on their own ────────────────────────────────────────
+
+describe('Period tracker features', () => {
+  const now = new Date();
+
+  function dayIso(day) {
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(day).padStart(2, '0');
+    return `${now.getFullYear()}-${m}-${d}`;
+  }
+
+  it('marks period days and predicts the next period', async () => {
+    render(<PeriodTracker openCode="" onOpenCodeChange={() => {}} onUnlock={() => {}} />);
+
+    const day1 = screen.getByRole('button', { name: dayIso(1) });
+    await userEvent.click(day1);
+    await userEvent.click(screen.getByRole('button', { name: dayIso(2) }));
+    await userEvent.click(screen.getByRole('button', { name: dayIso(3) }));
+
+    expect(day1).toHaveAttribute('aria-pressed', 'true');
+
+    // Default cycle length 28 days from Dec 1: next period Dec 29.
+    const next = new Date(now.getFullYear(), now.getMonth(), 29);
+    const expected = next.toLocaleDateString('en', { month: 'short', day: 'numeric' });
+    expect(screen.getByText(expected)).toBeInTheDocument();
+    expect(screen.getByText('3 days', { exact: false })).toBeInTheDocument();
+  });
+
+  it('accumulates water across adds', async () => {
+    render(<PeriodTracker openCode="" onOpenCodeChange={() => {}} onUnlock={() => {}} />);
+
+    const input = screen.getByLabelText('Water amount (ml)');
+    await userEvent.type(input, '500');
+    await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
+    await userEvent.type(input, '250');
+    await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
+
+    expect(screen.getByText('750 / 2000 ml today')).toBeInTheDocument();
+  });
+
+  it('does not unlock without a saved code', async () => {
+    render(<PeriodTracker openCode="" onOpenCodeChange={() => {}} onUnlock={() => {}} />);
+
+    await userEvent.type(screen.getByLabelText('Water amount (ml)'), '2468');
+    await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
+
+    expect(screen.getByText('2468 / 2000 ml today')).toBeInTheDocument();
+  });
+
+  it('keeps marking through month navigation', async () => {
+    render(<PeriodTracker openCode="" onOpenCodeChange={() => {}} onUnlock={() => {}} />);
+
+    const day1 = screen.getByRole('button', { name: dayIso(1) });
+    await userEvent.click(day1);
+    await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(screen.queryByRole('button', { name: dayIso(1) })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+    expect(screen.getByRole('button', { name: dayIso(1) })).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+// ── Exit clears report progress and returns to the tracker ─────────────────
 
 describe('Exit button', () => {
-  it('returns to the calculator and clears report progress', async () => {
+  it('returns to the tracker and clears report progress', async () => {
     render(<App />);
     await unlockToHome();
     // navigate into report
@@ -64,7 +127,7 @@ describe('Exit button', () => {
 
     // exit mid-flow
     fireEvent.click(screen.getByRole('button', { name: 'Exit' }));
-    // back at the calculator with the chosen code retained in memory
+    // back at the tracker with the chosen code retained in memory
     expect(screen.getByRole('button', { name: /change unlock code/i })).toBeInTheDocument();
     expect(screen.queryByText(/are you in danger/i)).not.toBeInTheDocument();
   });

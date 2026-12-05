@@ -1,7 +1,6 @@
 export const TRANSLATIONS = {
   en: {
     titles: {
-      calculator: 'Calculator',
       home: 'Safe Space',
       report: 'Report',
       casecode: 'Report sent',
@@ -10,7 +9,7 @@ export const TRANSLATIONS = {
       ask: 'Ask',
     },
     exit: 'Exit',
-    homeIntro: 'Only you can see this. Press Exit at any time to return to the calculator.',
+    homeIntro: 'Only you can see this. Press Exit at any time to return to your cycle tracker.',
     tiles: {
       report: 'Report',
       reportSub: 'Tell a provider what happened',
@@ -153,7 +152,6 @@ export const TRANSLATIONS = {
   },
   am: {
     titles: {
-      calculator: 'ካልኩሌተር',
       home: 'ደህንነቱ የተጠበቀ ቦታ',
       report: 'ሪፖርት',
       casecode: 'ሪፖርት ተልኳል',
@@ -162,7 +160,7 @@ export const TRANSLATIONS = {
       ask: 'ይጠይቁ',
     },
     exit: 'ውጣ',
-    homeIntro: 'ይህን የሚያዩት እርስዎ ብቻ ነዎት። በማንኛውም ጊዜ "ውጣ" በመጫን ወደ ካልኩሌተር መመለስ ይችላሉ።',
+    homeIntro: 'ይህን የሚያዩት እርስዎ ብቻ ነዎት። በማንኛውም ጊዜ "ውጣ" በመጫን ወደ መተግበሪያው መመለስ ይችላሉ።',
     tiles: {
       report: 'ሪፖርት ላክ',
       reportSub: 'የደረሰብዎትን ለባለሙያ ያሳውቁ',
