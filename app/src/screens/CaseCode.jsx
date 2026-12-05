@@ -1,13 +1,17 @@
 import { useState } from 'react';
+import { TRANSLATIONS } from '../i18n.js';
 
-export default function CaseCode({ code, onDone }) {
+export default function CaseCode({ code, lang = 'en', onDone }) {
   const [hidden, setHidden] = useState(false);
+  const t = TRANSLATIONS[lang].caseCode;
 
   return (
     <div className="page">
       <div className="card">
-        <h2>Report sent</h2>
-        <p style={{ fontSize: 14, marginBottom: 8 }}>Your case code:</p>
+        <h2>{t.heading}</h2>
+        <p style={{ fontSize: 14, marginBottom: 8 }}>
+          {lang === 'am' ? 'የጉዳይ ኮድዎ፡' : 'Your case code:'}
+        </p>
         <div className="case-code-box" aria-live="polite">
           {hidden ? '••• ••• •••' : code}
         </div>
@@ -17,13 +21,15 @@ export default function CaseCode({ code, onDone }) {
           style={{ marginTop: 10 }}
           onClick={() => setHidden(h => !h)}
         >
-          {hidden ? 'Show code' : 'Hide code'}
+          {hidden
+            ? (lang === 'am' ? 'ኮድ አሳይ' : 'Show code')
+            : (lang === 'am' ? 'ኮድ ደብቅ' : 'Hide code')}
         </button>
         <p className="case-note" style={{ marginTop: 10 }}>
-          Keep this code. It lets you check for a reply without giving your name.
+          {t.note}
         </p>
       </div>
-      <button className="btn-primary" onClick={onDone}>Done</button>
+      <button className="btn-primary" onClick={onDone}>{t.done}</button>
     </div>
   );
 }

@@ -33,6 +33,27 @@ body {
   z-index: 10;
 }
 .topbar-title { flex: 1; font-size: 15px; font-weight: 600; }
+.lang-switch {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+}
+.lang-btn {
+  background: transparent;
+  color: #dbe5e1;
+  border: none;
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lang-btn.on {
+  background: #fff;
+  color: var(--teal);
+}
 .btn-exit {
   background: var(--red);
   color: #fff;

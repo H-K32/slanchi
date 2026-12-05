@@ -8,17 +8,18 @@ import Directory from './screens/Directory.jsx';
 import Ask from './screens/Ask.jsx';
 import ProviderDashboard from './screens/ProviderDashboard.jsx';
 import TopBar from './components/TopBar.jsx';
+import { TRANSLATIONS } from './i18n.js';
 import './styles.css';
 
-const TITLES = {
-  calculator: 'Calculator',
-  home:      'Safe Space',
-  report:    'Report',
-  casecode:  'Report sent',
-  status:    'Check status',
-  directory: 'Directory',
-  ask:       'Ask',
-};
+const CALC_CODE_KEY = 'calc_pref_v1';
+
+function loadSavedCode() {
+  try {
+    return window.localStorage.getItem(CALC_CODE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
 
 export default function App() {
   const isProviderRoute =
@@ -26,9 +27,19 @@ export default function App() {
     (window.location.pathname === '/provider' || window.location.hash === '#provider');
 
   const [screen, setScreen] = useState('calculator');
+  const [lang, setLang] = useState('en');
   const [caseCode, setCaseCode] = useState(null);
-  const [openCode, setOpenCode] = useState('');
+  const [openCode, setOpenCode] = useState(loadSavedCode);
   const [sessionKey, setSessionKey] = useState(0);
+
+  function updateOpenCode(nextCode) {
+    setOpenCode(nextCode);
+    try {
+      window.localStorage.setItem(CALC_CODE_KEY, nextCode);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
 
   if (isProviderRoute) {
     return (
@@ -57,18 +68,23 @@ export default function App() {
       {screen === 'calculator' ? (
         <Calculator
           openCode={openCode}
-          onOpenCodeChange={setOpenCode}
+          onOpenCodeChange={updateOpenCode}
           onUnlock={() => setScreen('home')}
         />
       ) : (
         <>
-          <TopBar title={TITLES[screen] ?? 'Safe Space'} onExit={exit} />
-          {screen === 'home'      && <Home onNavigate={setScreen} />}
-          {screen === 'report'    && <ReportFlow onSuccess={handleReportSuccess} />}
-          {screen === 'casecode'  && <CaseCode code={caseCode} onDone={() => setScreen('home')} />}
-          {screen === 'status'    && <CheckStatus />}
-          {screen === 'directory' && <Directory />}
-          {screen === 'ask'       && <Ask />}
+          <TopBar
+            title={TRANSLATIONS[lang].titles[screen] ?? TRANSLATIONS[lang].titles.home}
+            lang={lang}
+            onLangChange={setLang}
+            onExit={exit}
+          />
+          {screen === 'home'      && <Home lang={lang} onNavigate={setScreen} />}
+          {screen === 'report'    && <ReportFlow lang={lang} onSuccess={handleReportSuccess} />}
+          {screen === 'casecode'  && <CaseCode lang={lang} code={caseCode} onDone={() => setScreen('home')} />}
+          {screen === 'status'    && <CheckStatus lang={lang} />}
+          {screen === 'directory' && <Directory lang={lang} />}
+          {screen === 'ask'       && <Ask lang={lang} />}
         </>
       )}
     </div>

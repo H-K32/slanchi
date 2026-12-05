@@ -15,7 +15,7 @@ const BASE_FORM = {
 };
 
 async function unlockToHome(code = '2468') {
-  await userEvent.click(screen.getByRole('button', { name: /set unlock code/i }));
+  await userEvent.click(screen.getByRole('button', { name: /set unlock code|change unlock code/i }));
   await userEvent.type(screen.getByLabelText('New code'), code);
   await userEvent.type(screen.getByLabelText('Confirm code'), code);
   await userEvent.click(screen.getByRole('button', { name: /save code/i }));
@@ -34,6 +34,7 @@ describe('Calculator unlock', () => {
   });
 
   it('treats a wrong code as a calculator expression', async () => {
+    window.localStorage.clear();
     render(<App />);
     await userEvent.click(screen.getByRole('button', { name: /set unlock code/i }));
     await userEvent.type(screen.getByLabelText('New code'), '4321');
@@ -205,10 +206,9 @@ describe('Storage safety', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('localStorage is never written navigating into the report flow', async () => {
-    const setItem = vi.spyOn(Storage.prototype, 'setItem');
-
     render(<App />);
     await unlockToHome();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
     fireEvent.click(screen.getByText('Report'));
     fireEvent.click(screen.getByText('No'));
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
@@ -385,5 +385,43 @@ describe('TypesStep AI draft', () => {
       when: 'last night',
     })));
     expect(screen.getByText(/Still missing: where, needs\./)).toBeInTheDocument();
+  });
+});
+
+// ── Unlock persistence & TopBar language switch ───────────────────────────────
+
+describe('Unlock code persistence and AMH/ENG switch', () => {
+  afterEach(() => {
+    window.localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('remembers unlock code across page reload', async () => {
+    const { unmount } = render(<App />);
+    await unlockToHome('5678');
+    expect(screen.getByText('Safe Space')).toBeInTheDocument();
+    unmount();
+
+    // Simulate page reload with a fresh App mount
+    render(<App />);
+    for (const digit of '5678') {
+      await userEvent.click(screen.getByRole('button', { name: digit, exact: true }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: '=', exact: true }));
+    expect(screen.getByText('Safe Space')).toBeInTheDocument();
+  });
+
+  it('switches Safe Space UI between ENG and AMH from the top bar', async () => {
+    render(<App />);
+    await unlockToHome('2468');
+
+    expect(screen.getByText('Report')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'AMH' }));
+
+    expect(screen.getByText('ሪፖርት ላክ')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ውጣ' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'ENG' }));
+    expect(screen.getByText('Report')).toBeInTheDocument();
   });
 });

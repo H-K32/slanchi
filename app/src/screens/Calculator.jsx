@@ -172,7 +172,7 @@ export default function Calculator({ openCode, onOpenCodeChange, onUnlock }) {
               <button className="calc-cancel" type="button" onClick={() => setShowCodeSetup(false)}>Cancel</button>
               <button className="calc-save" type="submit">Save code</button>
             </div>
-            <p className="calc-demo-note">Demo only: the code stays in memory and resets when this page reloads.</p>
+            <p className="calc-demo-note">Saved in this browser so you do not need to re-enter it on refresh.</p>
           </form>
         </div>
       )}

@@ -16,8 +16,7 @@ const EXAMPLES = {
   ],
 };
 
-export default function Ask() {
-  const [lang, setLang] = useState('am');
+export default function Ask({ lang = 'am' }) {
   const [question, setQuestion] = useState('');
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -52,11 +51,7 @@ export default function Ask() {
   return (
     <div className="page">
       <div className="card">
-        <h2>{lang === 'am' ? 'በአማርኛ ወይም በእንግሊዝኛ ይጠይቁ' : 'Ask a question'}</h2>
-        <div className="chips" style={{ marginBottom: 10 }}>
-          <Chip label="አማርኛ" selected={lang === 'am'} onClick={() => setLang('am')} />
-          <Chip label="English" selected={lang === 'en'} onClick={() => setLang('en')} />
-        </div>
+        <h2>{lang === 'am' ? 'በአማርኛ ይጠይቁ' : 'Ask a question'}</h2>
 
         <textarea
           rows={3}
