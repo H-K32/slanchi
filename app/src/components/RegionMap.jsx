@@ -16,17 +16,45 @@ function project(lat, lng) {
   };
 }
 
-function ringsToPath(rings) {
-  return rings
-    .map(ring =>
-      ring
-        .map(([lng, lat], i) => {
-          const { x, y } = project(lat, lng);
-          return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
-        })
-        .join(' ') + ' Z'
-    )
-    .join(' ');
+function rdpSimplify(points, tolerance) {
+  if (points.length <= 2) return points;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const dx = last.x - first.x;
+  const dy = last.y - first.y;
+  const lenSq = dx * dx + dy * dy;
+
+  let maxDist = 0;
+  let index = 0;
+  for (let i = 1; i < points.length - 1; i++) {
+    const p = points[i];
+    const dist =
+      lenSq === 0
+        ? Math.hypot(p.x - first.x, p.y - first.y)
+        : Math.abs(dy * p.x - dx * p.y + last.x * first.y - last.y * first.x) / Math.sqrt(lenSq);
+    if (dist > maxDist) {
+      maxDist = dist;
+      index = i;
+    }
+  }
+
+  if (maxDist > tolerance) {
+    const left = rdpSimplify(points.slice(0, index + 1), tolerance);
+    const right = rdpSimplify(points.slice(index), tolerance);
+    return left.slice(0, -1).concat(right);
+  }
+  return [first, last];
+}
+
+function outerRingToPath(outerRing) {
+  if (!Array.isArray(outerRing) || outerRing.length < 3) return '';
+  const projected = outerRing.map(([lng, lat]) => project(lat, lng));
+  const simplified = rdpSimplify(projected, 1.2);
+  return (
+    simplified
+      .map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+      .join(' ') + ' Z'
+  );
 }
 
 function geoJsonToPath(geojson) {
@@ -35,8 +63,10 @@ function geoJsonToPath(geojson) {
     .map(f => {
       const geom = f?.geometry;
       if (!geom) return '';
-      if (geom.type === 'Polygon') return ringsToPath(geom.coordinates);
-      if (geom.type === 'MultiPolygon') return geom.coordinates.map(ringsToPath).join(' ');
+      if (geom.type === 'Polygon') return outerRingToPath(geom.coordinates[0]);
+      if (geom.type === 'MultiPolygon') {
+        return geom.coordinates.map(poly => outerRingToPath(poly[0])).filter(Boolean).join(' ');
+      }
       return '';
     })
     .filter(Boolean)
@@ -327,12 +357,19 @@ export default function RegionMap({ regions = [], counts = {}, selectedRegion = 
           onPointerCancel={handlePointerUp}
           onWheel={handleWheel}
         >
+          <defs>
+            <filter id="ethiopia-shadow" x="-8%" y="-8%" width="116%" height="116%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#0e3b3a" floodOpacity="0.14" />
+            </filter>
+          </defs>
           <path
             d={ETHIOPIA_PATH}
-            fill="#eef3f1"
-            stroke="#9db0a9"
-            strokeWidth={2.5 / zoom}
+            className="map-land"
+            fill="#e4ede9"
+            stroke="#8ea49c"
+            strokeWidth={2 / zoom}
             strokeLinejoin="round"
+            filter="url(#ethiopia-shadow)"
           />
 
           {/* Non-service city dots (drawn underneath labels and service pins) */}
