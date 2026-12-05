@@ -24,6 +24,11 @@ MIDDLEWARE = [
 ]
 
 CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", cast=Csv())
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "content-type",
+    "x-provider-key",
+]
 
 ROOT_URLCONF = "config.urls"
 
@@ -39,5 +44,6 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "status": "10/min",
+        "provider_auth": "20/min",
     }
 }

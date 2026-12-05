@@ -52,7 +52,10 @@ The file must live at `api/.env`. It is git-ignored. Never commit it.
 | `DEBUG` | yes | `True` for local dev, `False` in production |
 | `ALLOWED_HOSTS` | yes | Comma-separated, e.g. `localhost,127.0.0.1` |
 | `CORS_ALLOWED_ORIGINS` | yes | Must include the Vite dev server: `http://localhost:5173` |
-| `PROVIDER_DEMO_KEY` | yes | Any string; used by the provider dashboard (not yet built) |
+| `PROVIDER_KEY_CRISIS_CENTER` | yes | Key for the crisis center receiver |
+| `PROVIDER_KEY_LEGAL_AID` | yes | Key for the legal aid receiver |
+| `PROVIDER_KEY_HELPLINE` | yes | Key for the helpline receiver |
+| `PROVIDER_KEY_HEALTH_CLINIC` | yes | Key for the health clinic receiver |
 | `HASAB_API_KEY` | no | Leave blank until the AI feature is built |
 | `LLM_API_KEY` | no | Leave blank until the AI feature is built |
 
@@ -63,7 +66,10 @@ DJANGO_SECRET_KEY=local-dev-secret-not-for-production
 DEBUG=True
 ALLOWED_HOSTS=localhost,127.0.0.1
 CORS_ALLOWED_ORIGINS=http://localhost:5173
-PROVIDER_DEMO_KEY=demo-key-change-me
+PROVIDER_KEY_CRISIS_CENTER=<long-random-string>
+PROVIDER_KEY_LEGAL_AID=<long-random-string>
+PROVIDER_KEY_HELPLINE=<long-random-string>
+PROVIDER_KEY_HEALTH_CLINIC=<long-random-string>
 HASAB_API_KEY=
 LLM_API_KEY=
 ```
@@ -280,22 +286,77 @@ Stateless — saves nothing, never logs question text, and sets `Cache-Control: 
 
 ---
 
+### GET /api/provider/me/
+
+Returns the receiver name for the supplied key. Use this to show the receiver's
+name in the dashboard header.
+
+**Headers:** `X-Provider-Key: <key>`
+
+**Success — 200 OK**
+```json
+{ "receiver": "crisis_center", "label": "Crisis Center" }
+```
+
+`label` values: `Crisis Center`, `Legal Aid`, `Helpline`, `Health Clinic`.
+
+**Wrong or missing key — 403 Forbidden**
+```json
+{ "detail": "Invalid or missing provider key." }
+```
+
+---
+
 ### GET /api/provider/reports/
 
-List all reports for the demo provider dashboard (newest first). Requires `X-Provider-Key` header matching `PROVIDER_DEMO_KEY`. Sets `Cache-Control: no-store`.
+List reports for the key's receiver only, newest first. Sets `Cache-Control: no-store`.
+
+**Headers:** `X-Provider-Key: <key>`
 
 Optional query parameter: `?status=received|in_review|replied`.
 
-Each item returns:
-`case_code`, `types`, `needs`, `when`, `where`, `details`, `region`, `under_18`, `receiver`, `created_at`, `status`, `reply`, `has_evidence`, `contact` (`null` when `anonymous` is `true`).
+Each item:
+`case_code`, `types`, `needs`, `when`, `where`, `details`, `region`, `under_18`,
+`receiver`, `created_at`, `status`, `reply`, `has_evidence`,
+`contact` (`null` when `anonymous` is `true`).
+
+**Wrong or missing key — 403 Forbidden**
 
 ---
 
 ### PATCH /api/provider/reports/{case_code}/
 
-Update a report's `status` (`received`, `in_review`, `replied`) and/or `reply`. Requires `X-Provider-Key` header. Sets `Cache-Control: no-store`.
+Update `status` and/or `reply` for a report belonging to the key's receiver.
+Sets `Cache-Control: no-store`.
+
+**Headers:** `X-Provider-Key: <key>`, `Content-Type: application/json`
+
+```json
+{ "status": "in_review", "reply": "We will contact you shortly." }
+```
+
+`status` allowed values: `received`, `in_review`, `replied`.
+
+- Wrong or missing key → 403
+- Report belongs to a different receiver → 404
+- Unknown case code → 404
+- Invalid status value → 400
+
+**Success — 200 OK**: full report object (same fields as list).
 
 ---
+
+### Provider keys (.env)
+
+One key per receiver. Set in `api/.env` (never committed). An empty value never
+grants access. All provider endpoints are rate-limited to 20 requests/minute per IP.
+
+| Variable | Receiver |
+|---|---|
+| `PROVIDER_KEY_CRISIS_CENTER` | `crisis_center` |
+| `PROVIDER_KEY_LEGAL_AID` | `legal_aid` |
+| `PROVIDER_KEY_HELPLINE` | `helpline` |
+| `PROVIDER_KEY_HEALTH_CLINIC` | `health_clinic` |
 
 ### POST /api/ai/draft/
 

@@ -45,7 +45,7 @@ export default function App() {
     return (
       <div>
         <div className="topbar">
-          <span className="topbar-title">Provider Dashboard</span>
+          <span className="topbar-title">Provider portal</span>
         </div>
         <ProviderDashboard />
       </div>

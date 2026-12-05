@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { fetchProviderReports, updateProviderReport } from '../api.js';
+import { useState, useEffect, useRef } from 'react';
+import { fetchProviderMe, fetchProviderReports, updateProviderReport } from '../api.js';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 
 const STATUS_OPTIONS = [
@@ -8,38 +8,78 @@ const STATUS_OPTIONS = [
   { value: 'replied', label: 'Replied' },
 ];
 
+const REFRESH_MS = 10_000;
+
 export default function ProviderDashboard() {
   const [providerKey, setProviderKey] = useState('');
   const [unlocked, setUnlocked] = useState(false);
+  const [receiverLabel, setReceiverLabel] = useState('');
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [drafts, setDrafts] = useState({});
   const [savingCode, setSavingCode] = useState(null);
   const [savedCode, setSavedCode] = useState(null);
+  const focusedCode = useRef(null);
+
+  // Auto-refresh every 10 s while unlocked
+  useEffect(() => {
+    if (!unlocked) return;
+    const id = setInterval(() => silentRefresh(), REFRESH_MS);
+    return () => clearInterval(id);
+  }, [unlocked, providerKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function silentRefresh() {
+    try {
+      const { ok, data } = await fetchProviderReports(providerKey.trim());
+      if (!ok) return;
+      setReports(data);
+      // Merge server data into drafts, but never overwrite a field the user
+      // is currently editing (tracked by focusedCode ref).
+      setDrafts(prev => {
+        const next = { ...prev };
+        for (const r of data) {
+          const editing = focusedCode.current === r.case_code;
+          if (!editing) {
+            next[r.case_code] = { status: r.status, reply: r.reply ?? '' };
+          }
+        }
+        return next;
+      });
+    } catch {
+      // Silent — don't show an error on background refresh
+    }
+  }
 
   async function loadReports(keyToUse = providerKey) {
     setError(null);
     setLoading(true);
     try {
-      const { ok, status, data } = await fetchProviderReports(keyToUse.trim());
-      if (status === 401) {
-        setError('Invalid provider key. Please check and try again.');
+      const key = keyToUse.trim();
+      const meRes = await fetchProviderMe(key);
+      if (meRes.status === 403) {
+        setError('Invalid access key. Please check and try again.');
         setUnlocked(false);
-      } else if (ok) {
-        setReports(data);
-        setUnlocked(true);
-        const nextDrafts = {};
-        for (const r of data) {
-          nextDrafts[r.case_code] = {
-            status: r.status,
-            reply: r.reply ?? '',
-          };
-        }
-        setDrafts(nextDrafts);
-      } else {
-        setError('Could not load reports. Please try again.');
+        return;
       }
+      if (!meRes.ok) {
+        setError('Could not reach the server. Please check your connection.');
+        return;
+      }
+      setReceiverLabel(meRes.data.label);
+
+      const { ok, data } = await fetchProviderReports(key);
+      if (!ok) {
+        setError('Could not load reports. Please try again.');
+        return;
+      }
+      setReports(data);
+      setUnlocked(true);
+      const nextDrafts = {};
+      for (const r of data) {
+        nextDrafts[r.case_code] = { status: r.status, reply: r.reply ?? '' };
+      }
+      setDrafts(nextDrafts);
     } catch {
       setError('Could not reach the server. Please check your connection.');
     } finally {
@@ -51,10 +91,7 @@ export default function ProviderDashboard() {
     setSavedCode(null);
     setDrafts(prev => ({
       ...prev,
-      [caseCode]: {
-        ...prev[caseCode],
-        [field]: value,
-      },
+      [caseCode]: { ...prev[caseCode], [field]: value },
     }));
   }
 
@@ -70,8 +107,8 @@ export default function ProviderDashboard() {
         caseCode,
         { status: draft.status, reply: draft.reply || null },
       );
-      if (status === 401) {
-        setError('Provider session unauthorized. Please sign in again.');
+      if (status === 403) {
+        setError('Session expired. Please sign in again.');
         setUnlocked(false);
       } else if (ok) {
         setReports(prev => prev.map(r => (r.case_code === caseCode ? data : r)));
@@ -86,21 +123,29 @@ export default function ProviderDashboard() {
     }
   }
 
+  function logout() {
+    setUnlocked(false);
+    setReports([]);
+    setProviderKey('');
+    setReceiverLabel('');
+    setDrafts({});
+    setError(null);
+  }
+
+  const newCount = reports.filter(r => r.status === 'received').length;
+
   return (
     <div className="page">
-      <div className="demo-banner">
-        <strong>Provider Dashboard (Demo)</strong> — Separate from the survivor calculator app.
-      </div>
-
       {!unlocked ? (
         <div className="card">
-          <h2>Provider sign in</h2>
+          <h2>Provider portal</h2>
           <input
-            type="text"
-            placeholder="Enter PROVIDER_DEMO_KEY"
+            type="password"
+            placeholder="Access key"
             value={providerKey}
             onChange={e => setProviderKey(e.target.value)}
-            aria-label="Provider key"
+            onKeyDown={e => e.key === 'Enter' && providerKey.trim() && loadReports()}
+            aria-label="Access key"
           />
           <button
             className="btn-primary"
@@ -108,26 +153,26 @@ export default function ProviderDashboard() {
             onClick={() => loadReports()}
             disabled={!providerKey.trim() || loading}
           >
-            {loading ? 'Loading…' : 'Open dashboard'}
+            {loading ? 'Loading…' : 'Sign in'}
           </button>
         </div>
       ) : (
         <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span><strong>{reports.length}</strong> report{reports.length === 1 ? '' : 's'}</span>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <span style={{ fontSize: 14 }}>
+            <strong>{receiverLabel}</strong>
+            {' · '}
+            <strong>{reports.length}</strong> report{reports.length === 1 ? '' : 's'}
+            {newCount > 0 && (
+              <span className="badge-new" style={{ marginLeft: 8 }}>
+                {newCount} New
+              </span>
+            )}
+          </span>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <button className="btn-secondary" onClick={() => loadReports()} disabled={loading}>
               {loading ? 'Refreshing…' : 'Refresh'}
             </button>
-            <button
-              className="btn-secondary"
-              onClick={() => {
-                setUnlocked(false);
-                setReports([]);
-                setProviderKey('');
-              }}
-            >
-              Lock
-            </button>
+            <button className="btn-secondary" onClick={logout}>Log out</button>
           </div>
         </div>
       )}
@@ -136,16 +181,20 @@ export default function ProviderDashboard() {
 
       {unlocked && reports.length === 0 && (
         <div className="card">
-          <p className="muted">No reports submitted yet.</p>
+          <p className="muted">No reports yet.</p>
         </div>
       )}
 
       {unlocked && reports.map(r => {
         const draft = drafts[r.case_code] ?? { status: r.status, reply: r.reply ?? '' };
+        const isNew = r.status === 'received';
         return (
           <div key={r.case_code} className="card">
             <div className="status-row">
-              <strong>{r.case_code}</strong>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <strong>{r.case_code}</strong>
+                {isNew && <span className="badge-new">New</span>}
+              </span>
               <span className={`status-pill status-${r.status}`}>
                 {STATUS_OPTIONS.find(o => o.value === r.status)?.label ?? r.status}
               </span>
@@ -155,7 +204,7 @@ export default function ProviderDashboard() {
               Types: {r.types.join(', ')} · Needs: {r.needs.join(', ')}
             </p>
             <p className="muted">
-              Region: {r.region} · Receiver: {r.receiver}
+              Region: {r.region}
               {r.under_18 ? ' · Under 18' : ''}
               {r.has_evidence ? ' · Has evidence' : ''}
             </p>
@@ -185,9 +234,11 @@ export default function ProviderDashboard() {
               <textarea
                 id={`reply-${r.case_code}`}
                 rows={2}
-                placeholder="Write a reply visible when she checks status..."
+                placeholder="Write a reply visible when she checks status…"
                 value={draft.reply}
                 onChange={e => updateDraft(r.case_code, 'reply', e.target.value)}
+                onFocus={() => { focusedCode.current = r.case_code; }}
+                onBlur={() => { focusedCode.current = null; }}
                 style={{ marginTop: 4 }}
               />
             </div>
@@ -206,6 +257,12 @@ export default function ProviderDashboard() {
           </div>
         );
       })}
+
+      {unlocked && (
+        <p style={{ textAlign: 'center', fontSize: 11, color: 'var(--mut)' }}>
+          Synthetic data
+        </p>
+      )}
     </div>
   );
 }
