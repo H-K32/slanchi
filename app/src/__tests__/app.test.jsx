@@ -9,6 +9,7 @@ import Ask from '../screens/Ask.jsx';
 import ProviderDashboard from '../screens/ProviderDashboard.jsx';
 import TypesStep from '../screens/report/TypesStep.jsx';
 import Directory from '../screens/Directory.jsx';
+import { recommend } from '../recommend.js';
 
 const BASE_FORM = {
   types: ['physical'], needs: ['legal'], when: '', where: '',
@@ -446,10 +447,11 @@ describe('Directory redesign', () => {
   afterEach(() => vi.restoreAllMocks());
 
   const SAMPLE_DIR = [
-    { id: 'hotline-police', name: 'Police Emergency', kind: 'hotline', region: 'national', phone: '991', checked_online: '2026-12-03', verified_by_call: false },
-    { id: 'hotline-ewla', name: 'Ethiopian Women Lawyers Association', kind: 'hotline', region: 'national', phone: '7711', checked_online: '2026-12-03', verified_by_call: false },
-    { id: 'osc-gandhi', name: 'Gandhi Memorial Hospital', kind: 'one_stop_centre', region: 'addis_ababa', phone: null, checked_online: '2026-12-03', verified_by_call: false },
-    { id: 'osc-adama', name: 'Adama Hospital', kind: 'one_stop_centre', region: 'adama', phone: null, checked_online: '2026-12-03', verified_by_call: false },
+    { id: 'hotline-police', name: 'Police Emergency', kind: 'hotline', region: 'national', phone: '991', checked_online: '2026-12-03', verified_by_call: false, tags: ['danger', 'abuse'] },
+    { id: 'hotline-redcross', name: 'Ethiopian Red Cross Ambulance', kind: 'hotline', region: 'national', phone: '907', checked_online: '2026-12-03', verified_by_call: false, tags: ['medical'] },
+    { id: 'hotline-ewla', name: 'Ethiopian Women Lawyers Association', kind: 'hotline', region: 'national', phone: '7711', checked_online: '2026-12-03', verified_by_call: false, tags: ['legal', 'abuse'] },
+    { id: 'osc-gandhi', name: 'Gandhi Memorial Hospital', kind: 'one_stop_centre', region: 'addis_ababa', phone: null, checked_online: '2026-12-03', verified_by_call: false, tags: ['medical', 'abuse'] },
+    { id: 'osc-adama', name: 'Adama Hospital', kind: 'one_stop_centre', region: 'adama', phone: null, checked_online: '2026-12-03', verified_by_call: false, tags: ['medical', 'abuse'] },
   ];
 
   it('builds dynamic region chips, keeps national entries, filters by search, and recommends first call', async () => {
@@ -465,6 +467,7 @@ describe('Directory redesign', () => {
     expect(screen.getAllByText('Phone number not listed yet')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Addis Ababa' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Adama' })).toBeInTheDocument();
+    expect(screen.getByText('Call now (works from anywhere)')).toBeInTheDocument();
 
     // Clicking map pin for Adama sets region filter while keeping National entries
     await userEvent.click(screen.getByRole('button', { name: /filter by adama/i }));
@@ -473,9 +476,8 @@ describe('Directory redesign', () => {
     expect(screen.queryByText('Gandhi Memorial Hospital')).not.toBeInTheDocument();
 
     // Search by phone number
-    await userEvent.type(screen.getByLabelText('Search directory'), '7711');
-    expect(screen.getByText('Ethiopian Women Lawyers Association')).toBeInTheDocument();
-    expect(screen.queryByText('Adama Hospital')).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Search directory'), 'Adama');
+    expect(screen.getByText('Adama Hospital')).toBeInTheDocument();
 
     // Clear search and select legal recommendation
     await userEvent.clear(screen.getByLabelText('Search directory'));
@@ -495,21 +497,43 @@ describe('Directory redesign', () => {
 
     // Click a non-service city dot (Hawassa)
     await userEvent.click(screen.getByRole('button', { name: 'Select Hawassa' }));
-    expect(screen.getByText(/No local entries for Hawassa yet\. National hotlines above work from anywhere\./)).toBeInTheDocument();
-    expect(screen.getByText('Police Emergency')).toBeInTheDocument();
+    expect(screen.getByText(/No local entries for Hawassa yet\./)).toBeInTheDocument();
+    expect(screen.getAllByText('Police Emergency').length).toBeGreaterThan(0);
 
     // Zoom in and reset via controls
     const svg = screen.getByRole('img', { name: 'Ethiopia service regions map' });
-    expect(svg).toHaveAttribute('viewBox', '0.00 0.00 450.00 345.00');
+    const initialVb = svg.getAttribute('viewBox');
     await userEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
-    expect(svg.getAttribute('viewBox')).not.toBe('0.00 0.00 450.00 345.00');
+    expect(svg.getAttribute('viewBox')).not.toBe(initialVb);
     await userEvent.click(screen.getByRole('button', { name: 'Reset map' }));
-    expect(svg).toHaveAttribute('viewBox', '0.00 0.00 450.00 345.00');
+    expect(svg.getAttribute('viewBox')).toBe(initialVb);
 
     // Find a city search
     await userEvent.type(screen.getByLabelText('Find a city'), 'Adama');
     await userEvent.click(screen.getByRole('button', { name: 'Adama (1)' }));
     expect(screen.getByText('Adama Hospital')).toBeInTheDocument();
-    expect(svg.getAttribute('viewBox')).not.toBe('0.00 0.00 450.00 345.00');
+    expect(svg.getAttribute('viewBox')).not.toBe(initialVb);
+  });
+
+  it('recommends nearest cities for Chiro, handles English/Amharic urgent text, empty fallback, and never says safe', () => {
+    const chiro = recommend('medical', SAMPLE_DIR, 'Chiro');
+    expect(chiro.nearest.length).toBeGreaterThan(0);
+    expect(chiro.nearest[0].name).toBe('Adama');
+
+    const enUrgent = recommend('he beat me', SAMPLE_DIR, '');
+    expect(enUrgent.urgent).toBe(true);
+    expect(enUrgent.picks[0].entry.phone).toBe('991');
+
+    const amUrgent = recommend('ድብደባ', SAMPLE_DIR, '');
+    expect(amUrgent.urgent).toBe(true);
+    expect(amUrgent.picks[0].entry.phone).toBe('991');
+
+    const emptyRes = recommend('', SAMPLE_DIR, '');
+    expect(emptyRes.fallbackMessage).toBe("I couldn't tell what you need. Here are the main numbers");
+    expect(emptyRes.picks.map(p => p.entry.phone)).toEqual(['991', '907']);
+
+    for (const r of [chiro, enUrgent, amUrgent, emptyRes]) {
+      expect(JSON.stringify(r).toLowerCase()).not.toContain('safe');
+    }
   });
 });

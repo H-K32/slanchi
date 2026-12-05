@@ -2,15 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchDirectory } from '../api.js';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import RegionMap from '../components/RegionMap.jsx';
+import { NEED_OPTIONS, recommend } from '../recommend.js';
 import { formatRegionName, normalizeCityKey } from '../utils/regions.js';
-import { NEED_OPTIONS, recommendService } from '../recommend.js';
 
 // Offline fallback matching data/directory.json schema
 const FALLBACK = [
-  { id: 'hotline-police',   name: 'Police Emergency',                    kind: 'hotline', region: 'national', phone: '991',  checked_online: '2026-12-03', verified_by_call: false },
-  { id: 'hotline-redcross', name: 'Ethiopian Red Cross Ambulance',       kind: 'hotline', region: 'national', phone: '907',  checked_online: '2026-12-03', verified_by_call: false },
-  { id: 'hotline-ewla',     name: 'Ethiopian Women Lawyers Association', kind: 'hotline', region: 'national', phone: '7711', checked_online: '2026-12-03', verified_by_call: false },
-  { id: 'hotline-msi',      name: 'MSI Ethiopia',                        kind: 'hotline', region: 'national', phone: '8044', checked_online: '2026-12-03', verified_by_call: false },
+  { id: 'hotline-police',   name: 'Police Emergency',                    kind: 'hotline', region: 'national', phone: '991',  checked_online: '2026-12-03', verified_by_call: false, tags: ['danger', 'abuse'] },
+  { id: 'hotline-redcross', name: 'Ethiopian Red Cross Ambulance',       kind: 'hotline', region: 'national', phone: '907',  checked_online: '2026-12-03', verified_by_call: false, tags: ['medical'] },
+  { id: 'hotline-ewla',     name: 'Ethiopian Women Lawyers Association', kind: 'hotline', region: 'national', phone: '7711', checked_online: '2026-12-03', verified_by_call: false, tags: ['legal', 'abuse'] },
+  { id: 'hotline-msi',      name: 'MSI Ethiopia',                        kind: 'hotline', region: 'national', phone: '8044', checked_online: '2026-12-03', verified_by_call: false, tags: ['reproductive'] },
 ];
 
 function normalizeEntry(raw) {
@@ -58,6 +58,7 @@ export default function Directory({ lang = 'en' }) {
   const [region, setRegion] = useState('');
   const [search, setSearch] = useState('');
   const [need, setNeed] = useState('');
+  const [needText, setNeedText] = useState('');
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -97,14 +98,23 @@ export default function Directory({ lang = 'en' }) {
     return { regions: Object.keys(counts), regionCounts: counts };
   }, [entries]);
 
-  const filtered = useMemo(() => {
+  const nationalEntries = useMemo(
+    () => entries.filter(e => e.region === 'national'),
+    [entries]
+  );
+
+  const hasLocalForSelected = useMemo(() => {
+    const selKey = normalizeCityKey(region);
+    if (!selKey) return true;
+    return entries.some(e => e.region !== 'national' && normalizeCityKey(e.region) === selKey);
+  }, [entries, region]);
+
+  const filteredLocal = useMemo(() => {
     const q = search.trim().toLowerCase();
     const selKey = normalizeCityKey(region);
     return entries.filter(e => {
-      const matchesRegion =
-        !selKey ||
-        e.region === 'national' ||
-        normalizeCityKey(e.region) === selKey;
+      if (e.region === 'national') return false;
+      const matchesRegion = !selKey || normalizeCityKey(e.region) === selKey;
       if (!matchesRegion) return false;
       if (!q) return true;
       const city = formatRegionName(e.region).toLowerCase();
@@ -116,26 +126,18 @@ export default function Directory({ lang = 'en' }) {
     });
   }, [entries, region, search]);
 
-  const hasLocalForSelected = useMemo(() => {
-    const selKey = normalizeCityKey(region);
-    if (!selKey) return true;
-    return entries.some(e => e.region !== 'national' && normalizeCityKey(e.region) === selKey);
-  }, [entries, region]);
+  const activeInput = needText.trim() || need;
+  const recommendation = useMemo(() => {
+    if (!activeInput && !(region && !hasLocalForSelected)) return null;
+    return recommend(activeInput, entries, region);
+  }, [activeInput, entries, region, hasLocalForSelected]);
 
-  const recommendation = useMemo(
-    () => recommendService(need, entries),
-    [need, entries]
-  );
-
-  function handleNeedChange(nextNeed) {
-    setNeed(nextNeed);
-    const rec = recommendService(nextNeed, entries);
-    if (!rec?.entry) {
+  function highlightEntry(target) {
+    if (!target) {
       setHighlightedId(null);
       return;
     }
-    const target = rec.entry;
-    if (region && target.region !== 'national' && target.region !== region) {
+    if (region && target.region !== 'national' && normalizeCityKey(target.region) !== normalizeCityKey(region)) {
       setRegion('');
     }
     setSearch('');
@@ -146,6 +148,28 @@ export default function Directory({ lang = 'en' }) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }, 0);
+  }
+
+  function handleNeedChange(nextNeed) {
+    setNeed(nextNeed);
+    setNeedText('');
+    if (!nextNeed) {
+      setHighlightedId(null);
+      return;
+    }
+    const rec = recommend(nextNeed, entries, region);
+    highlightEntry(rec.picks[0]?.entry);
+  }
+
+  function handleNeedTextChange(text) {
+    setNeedText(text);
+    if (text.trim()) setNeed('');
+    const rec = recommend(text, entries, region);
+    if (rec.picks[0]?.entry) {
+      setHighlightedId(rec.picks[0].entry.id);
+    } else {
+      setHighlightedId(null);
+    }
   }
 
   return (
@@ -179,7 +203,7 @@ export default function Directory({ lang = 'en' }) {
                 <button
                   key={r}
                   type="button"
-                  className={`chip${region === r ? ' on' : ''}`}
+                  className={`chip${normalizeCityKey(region) === normalizeCityKey(r) ? ' on' : ''}`}
                   onClick={() => setRegion(r)}
                 >
                   {formatRegionName(r)}
@@ -192,23 +216,27 @@ export default function Directory({ lang = 'en' }) {
 
           {loading && <div className="card muted">Loading…</div>}
 
-          {!loading && filtered.length === 0 && (
-            <div className="card">
-              <p className="muted">No matching services found.</p>
-              {(search || region) && (
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  style={{ marginTop: 8 }}
-                  onClick={() => { setSearch(''); setRegion(''); }}
-                >
-                  Clear filters
-                </button>
-              )}
+          {!loading && !search.trim() && region && !hasLocalForSelected && (
+            <div className="card muted" role="status">
+              No local entries for {formatRegionName(region)} yet.
             </div>
           )}
 
-          {!loading && filtered.map(e => (
+          {!loading && filteredLocal.length === 0 && search.trim() && (
+            <div className="card">
+              <p className="muted">No matching services found.</p>
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ marginTop: 8 }}
+                onClick={() => { setSearch(''); setRegion(''); }}
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
+
+          {!loading && filteredLocal.map(e => (
             <Entry
               key={e.id}
               entry={e}
@@ -217,10 +245,20 @@ export default function Directory({ lang = 'en' }) {
             />
           ))}
 
-          {!loading && !search.trim() && region && !hasLocalForSelected && (
-            <div className="card muted" role="status">
-              No local entries for {formatRegionName(region)} yet. National hotlines above work from anywhere.
-            </div>
+          {!loading && nationalEntries.length > 0 && (
+            <>
+              <div className="card" style={{ paddingBottom: 10 }}>
+                <h2 style={{ marginBottom: 0 }}>Call now (works from anywhere)</h2>
+              </div>
+              {nationalEntries.map(e => (
+                <Entry
+                  key={e.id}
+                  entry={e}
+                  highlighted={highlightedId === e.id}
+                  cardRef={el => { cardRefs.current[e.id] = el; }}
+                />
+              ))}
+            </>
           )}
         </div>
 
@@ -250,16 +288,63 @@ export default function Directory({ lang = 'en' }) {
               ))}
             </select>
 
-            {recommendation?.entry && (
+            <label className="muted" htmlFor="need-text" style={{ display: 'block', marginTop: 10 }}>
+              Or describe what&rsquo;s happening, in Amharic or English
+            </label>
+            <input
+              id="need-text"
+              type="text"
+              placeholder="e.g. he hit me, ድብደባ, ህክምና..."
+              value={needText}
+              onChange={e => handleNeedTextChange(e.target.value)}
+              style={{ marginTop: 4 }}
+            />
+
+            {recommendation && (
               <div className="dir-rec-box" role="status">
-                <p className="muted">{recommendation.note}</p>
-                <p style={{ fontWeight: 700, marginTop: 4 }}>{recommendation.entry.name}</p>
-                {recommendation.entry.phone ? (
-                  <a href={`tel:${recommendation.entry.phone}`} className="btn-call-entry" style={{ marginTop: 6 }}>
-                    Call {recommendation.entry.phone}
-                  </a>
-                ) : (
-                  <p className="muted" style={{ marginTop: 4 }}>Phone number not listed yet</p>
+                {recommendation.urgent && (
+                  <div className="call-row" style={{ marginTop: 0, marginBottom: 8 }}>
+                    <a href="tel:991" className="btn-call">Call 991 now</a>
+                    <a href="tel:907" className="btn-call">Call 907 if you are hurt</a>
+                  </div>
+                )}
+
+                {recommendation.fallbackMessage && (
+                  <p style={{ marginBottom: 8 }}>{recommendation.fallbackMessage}</p>
+                )}
+
+                {recommendation.picks.map(({ entry, reason }) => (
+                  <div key={entry.id} className="contact-row">
+                    <div className="contact-name">{entry.name}</div>
+                    <div className="contact-reason muted">{reason}</div>
+                    {entry.phone ? (
+                      <a href={`tel:${entry.phone}`} className="btn-call-entry" style={{ marginTop: 4 }}>
+                        Call {entry.phone}
+                      </a>
+                    ) : (
+                      <span className="muted">Phone number not listed yet</span>
+                    )}
+                  </div>
+                ))}
+
+                {recommendation.nearest.length > 0 && (
+                  <div style={{ marginTop: 10 }}>
+                    {recommendation.nearest.map(n => (
+                      <div key={n.region} className="contact-row">
+                        <div>
+                          Nearest: <strong>{n.name}</strong>, about {n.distanceKm} km, {n.count} {n.count === 1 ? 'service' : 'services'}
+                        </div>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          style={{ marginTop: 6, padding: '5px 10px', fontSize: 12 }}
+                          onClick={() => setRegion(n.region)}
+                        >
+                          Show {n.name}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             )}

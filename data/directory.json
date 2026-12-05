@@ -6,7 +6,11 @@
     "region": "national",
     "phone": "991",
     "checked_online": "2026-12-03",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "danger",
+      "abuse"
+    ]
   },
   {
     "id": "hotline-redcross",
@@ -15,7 +19,10 @@
     "region": "national",
     "phone": "907",
     "checked_online": "2026-12-03",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical"
+    ]
   },
   {
     "id": "hotline-ewla",
@@ -24,7 +31,11 @@
     "region": "national",
     "phone": "7711",
     "checked_online": "2026-12-03",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "legal",
+      "abuse"
+    ]
   },
   {
     "id": "hotline-msi",
@@ -33,7 +44,10 @@
     "region": "national",
     "phone": "8044",
     "checked_online": "2026-12-03",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "reproductive"
+    ]
   },
   {
     "id": "osc-gandhi",
@@ -42,7 +56,11 @@
     "region": "addis_ababa",
     "phone": null,
     "checked_online": "2026-12-03",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-menelik",
@@ -51,7 +69,11 @@
     "region": "addis_ababa",
     "phone": null,
     "checked_online": "2026-12-03",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-tirunesh",
@@ -60,7 +82,11 @@
     "region": "addis_ababa",
     "phone": null,
     "checked_online": "2026-12-03",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-adama",
@@ -69,7 +95,11 @@
     "region": "adama",
     "phone": null,
     "checked_online": "2026-12-03",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-ayder",
@@ -78,7 +108,11 @@
     "region": "mekelle",
     "phone": null,
     "checked_online": "2026-12-03",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-hawassa-uni",
@@ -87,7 +121,11 @@
     "region": "hawassa",
     "phone": null,
     "checked_online": "2026-12-05",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-hawassa-adare",
@@ -96,7 +134,11 @@
     "region": "hawassa",
     "phone": null,
     "checked_online": "2026-12-05",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-bahirdar-felege",
@@ -105,7 +147,11 @@
     "region": "bahir_dar",
     "phone": null,
     "checked_online": "2026-12-05",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-gondar-uni",
@@ -114,7 +160,11 @@
     "region": "gondar",
     "phone": null,
     "checked_online": "2026-12-05",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-jimma-jmc",
@@ -123,7 +173,11 @@
     "region": "jimma",
     "phone": null,
     "checked_online": "2026-12-05",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-diredawa-dilchora",
@@ -132,7 +186,11 @@
     "region": "dire_dawa",
     "phone": null,
     "checked_online": "2026-12-05",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-harar-jugel",
@@ -141,7 +199,11 @@
     "region": "harar",
     "phone": null,
     "checked_online": "2026-12-05",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-dessie-ref",
@@ -150,7 +212,11 @@
     "region": "dessie",
     "phone": null,
     "checked_online": "2026-12-05",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   },
   {
     "id": "osc-jigjiga-karamara",
@@ -159,6 +225,10 @@
     "region": "jigjiga",
     "phone": null,
     "checked_online": "2026-12-05",
-    "verified_by_call": false
+    "verified_by_call": false,
+    "tags": [
+      "medical",
+      "abuse"
+    ]
   }
 ]

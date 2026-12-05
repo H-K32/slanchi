@@ -47,7 +47,7 @@ export const CITIES = [
   { name: 'Metu',         lat: 8.30,  lng: 35.58, rank: 3 },
   { name: 'Jinka',        lat: 5.78,  lng: 36.57, rank: 3 },
   { name: 'Negele Borana',lat: 5.33,  lng: 39.58, rank: 3 },
-  { name: 'Chiro',        lat: 9.07,  lng: 40.87, rank: 3 },
+  { name: 'Chiro',        lat: 9.08,  lng: 40.87, rank: 3 },
   { name: 'Welkite',      lat: 8.28,  lng: 37.78, rank: 3 },
   { name: 'Butajira',     lat: 8.12,  lng: 38.38, rank: 3 },
   { name: 'Wukro',        lat: 13.79, lng: 39.60, rank: 3 },

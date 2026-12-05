@@ -5,6 +5,7 @@ import { normalizeCityKey } from '../utils/regions.js';
 
 const BASE_W = 450;
 const BASE_H = 345;
+const PAD = 18;
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 6;
 
@@ -45,11 +46,13 @@ function geoJsonToPath(geojson) {
 const ETHIOPIA_PATH = geoJsonToPath(ethiopiaGeo);
 
 function clampViewBox(x, y, zoom) {
-  const w = BASE_W / zoom;
-  const h = BASE_H / zoom;
+  const fullW = BASE_W + PAD * 2;
+  const fullH = BASE_H + PAD * 2;
+  const w = fullW / zoom;
+  const h = fullH / zoom;
   return {
-    x: Math.max(0, Math.min(BASE_W - w, x)),
-    y: Math.max(0, Math.min(BASE_H - h, y)),
+    x: Math.max(-PAD, Math.min(BASE_W + PAD - w, x)),
+    y: Math.max(-PAD, Math.min(BASE_H + PAD - h, y)),
   };
 }
 
@@ -59,7 +62,7 @@ function boxesOverlap(a, b) {
 
 export default function RegionMap({ regions = [], counts = {}, selectedRegion = '', onSelectRegion }) {
   const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [pan, setPan] = useState({ x: -PAD, y: -PAD });
   const [cityQuery, setCityQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const svgRef = useRef(null);
@@ -111,13 +114,13 @@ export default function RegionMap({ regions = [], counts = {}, selectedRegion = 
     // Handled inside useMemo above only for regions present; kept clean
   }, [regionToCity]);
 
-  const vbW = BASE_W / zoom;
-  const vbH = BASE_H / zoom;
+  const vbW = (BASE_W + PAD * 2) / zoom;
+  const vbH = (BASE_H + PAD * 2) / zoom;
 
   function applyZoom(nextZoomRaw, centerX = pan.x + vbW / 2, centerY = pan.y + vbH / 2) {
     const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoomRaw));
-    const nextW = BASE_W / nextZoom;
-    const nextH = BASE_H / nextZoom;
+    const nextW = (BASE_W + PAD * 2) / nextZoom;
+    const nextH = (BASE_H + PAD * 2) / nextZoom;
     const nextPan = clampViewBox(centerX - nextW / 2, centerY - nextH / 2, nextZoom);
     setZoom(nextZoom);
     setPan(nextPan);
@@ -125,7 +128,7 @@ export default function RegionMap({ regions = [], counts = {}, selectedRegion = 
 
   function resetView() {
     setZoom(1);
-    setPan({ x: 0, y: 0 });
+    setPan({ x: -PAD, y: -PAD });
   }
 
   function focusCity(city) {
@@ -305,7 +308,7 @@ export default function RegionMap({ regions = [], counts = {}, selectedRegion = 
             className="map-ctrl-btn"
             aria-label="Reset map"
             onClick={resetView}
-            disabled={zoom === 1 && pan.x === 0 && pan.y === 0}
+            disabled={zoom === 1 && pan.x === -PAD && pan.y === -PAD}
           >
             ↺
           </button>
@@ -314,6 +317,7 @@ export default function RegionMap({ regions = [], counts = {}, selectedRegion = 
         <svg
           ref={svgRef}
           viewBox={`${pan.x.toFixed(2)} ${pan.y.toFixed(2)} ${vbW.toFixed(2)} ${vbH.toFixed(2)}`}
+          overflow="visible"
           className="region-map-svg"
           role="img"
           aria-label="Ethiopia service regions map"
