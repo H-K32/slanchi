@@ -94,7 +94,8 @@ function CycleRing({ day, total }) {
 
 // ── Component ────────────────────────────────────────────────────────────────
 
-export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) {
+export default function PeriodTracker({ openCode, hasCode, onOpenCodeChange, onTryUnlock, onUnlock }) {
+  const codeConfigured = hasCode ?? Boolean(openCode);
   const now      = new Date();
   const todayIso = ymd(now);
 
@@ -132,10 +133,25 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
     });
   }
 
-  function commitWater(raw) {
-    const digits = String(raw).replace(/\D/g,'');
+  async function commitWater(raw) {
+    const digits = String(raw).replace(/\D/g, '');
     if (!digits) return;
-    if (openCode && digits === openCode) { setAmount(''); onUnlock(); return; }
+    if (onTryUnlock && codeConfigured) {
+      const res = await onTryUnlock(digits);
+      if (res.ok) {
+        setAmount('');
+        return;
+      }
+      if (res.lockedSeconds > 0) {
+        setWaterNote(`Too many attempts. Try again in ${res.lockedSeconds}s.`);
+        setAmount('');
+        return;
+      }
+    } else if (openCode && digits === openCode) {
+      setAmount('');
+      onUnlock();
+      return;
+    }
     const ml = Number(digits);
     if (!Number.isFinite(ml) || ml < 1 || ml > 99999) {
       setWaterNote('Enter an amount between 1 and 99 999 ml.');
@@ -151,12 +167,12 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
     setAmount('');
   }
 
-  function saveUnlockCode(e) {
+  async function saveUnlockCode(e) {
     e.preventDefault();
     setSetupError('');
     if (!/^\d{4,8}$/.test(newCode))  { setSetupError('Choose a code with 4 to 8 digits.'); return; }
     if (newCode !== confirmCode)     { setSetupError('The codes do not match. Please try again.'); return; }
-    onOpenCodeChange(newCode);
+    await onOpenCodeChange(newCode);
     setNewCode(''); setConfirmCode(''); setShowSetup(false);
   }
 
@@ -182,7 +198,7 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
             <rect x="1" y="6" width="12" height="9" rx="2" stroke="currentColor" strokeWidth="1.4"/>
             <path d="M4 6V4a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
           </svg>
-          {openCode ? 'Change unlock code' : 'Set unlock code'}
+          {codeConfigured ? 'Change unlock code' : 'Set unlock code'}
         </button>
       </header>
 

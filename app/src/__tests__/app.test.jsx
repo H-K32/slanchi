@@ -26,12 +26,14 @@ async function setUnlockCode(code) {
   await userEvent.type(screen.getByLabelText('New code'), code);
   await userEvent.type(screen.getByLabelText('Confirm code'), code);
   await userEvent.click(screen.getByRole('button', { name: /save code/i }));
+  await waitFor(() => expect(screen.queryByRole('button', { name: /save code/i })).not.toBeInTheDocument());
 }
 
 async function unlockToHome(code = '2468') {
   await setUnlockCode(code);
   await userEvent.type(screen.getByLabelText('Water amount (ml)'), code);
   await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
+  await waitFor(() => expect(screen.getByText('Safe Space')).toBeInTheDocument());
 }
 
 describe('Period tracker unlock', () => {
@@ -48,7 +50,7 @@ describe('Period tracker unlock', () => {
     await userEvent.type(screen.getByLabelText('Water amount (ml)'), '0124');
     await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
 
-    expect(screen.getByText('+124 ml logged')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('+124 ml logged')).toBeInTheDocument());
     expect(screen.getByText('124 / 2000 ml')).toBeInTheDocument();
     expect(screen.queryByText('Report')).not.toBeInTheDocument();
   });
@@ -476,7 +478,7 @@ describe('Unlock code persistence and AMH/ENG switch', () => {
     render(<App />);
     await userEvent.type(screen.getByLabelText('Water amount (ml)'), '5678');
     await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
-    expect(screen.getByText('Safe Space')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Safe Space')).toBeInTheDocument());
   });
 
   it('switches Safe Space UI between ENG and AMH from the top bar', async () => {
@@ -603,5 +605,122 @@ describe('Directory redesign', () => {
     for (const r of [chiro, enUrgent, amUrgent, emptyRes]) {
       expect(JSON.stringify(r).toLowerCase()).not.toContain('safe');
     }
+  });
+});
+
+// ── Security hardening ────────────────────────────────────────────────────────
+
+describe('Security hardening (PBKDF2, migration, lockout, auto-lock, draft danger)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('stores salted PBKDF2 hash in localStorage with no plaintext code', async () => {
+    render(<App />);
+    await setUnlockCode('2468');
+
+    const stored = window.localStorage.getItem('calc_pref_v1');
+    expect(stored).not.toBeNull();
+    expect(stored).not.toContain('2468');
+    const parsed = JSON.parse(stored);
+    expect(parsed.v).toBe(1);
+    expect(parsed.iter).toBeGreaterThanOrEqual(150000);
+    expect(typeof parsed.salt).toBe('string');
+    expect(typeof parsed.hash).toBe('string');
+  });
+
+  it('migrates legacy plaintext unlock code on load and deletes plaintext', async () => {
+    window.localStorage.setItem('calc_pref_v1', '3579');
+    render(<App />);
+
+    await waitFor(() => {
+      const val = window.localStorage.getItem('calc_pref_v1');
+      expect(val).not.toBe('3579');
+      expect(val).not.toContain('3579');
+      expect(JSON.parse(val).v).toBe(1);
+    });
+
+    await userEvent.type(screen.getByLabelText('Water amount (ml)'), '3579');
+    await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
+    await waitFor(() => expect(screen.getByText('Safe Space')).toBeInTheDocument());
+  });
+
+  it('locks out for 30s after 5 wrong attempts and blocks correct code during lockout', async () => {
+    render(<App />);
+    await setUnlockCode('2468');
+
+    const input = screen.getByLabelText('Water amount (ml)');
+    const addBtn = screen.getByRole('button', { name: 'Add', exact: true });
+
+    for (let i = 0; i < 5; i++) {
+      await userEvent.type(input, '1111');
+      await userEvent.click(addBtn);
+      await waitFor(() => expect(input).toHaveValue(''));
+    }
+
+    await waitFor(() => expect(screen.getByText(/Too many attempts\. Try again in 30s\./)).toBeInTheDocument());
+
+    // 6th attempt with the CORRECT code should still be blocked during lockout
+    await userEvent.type(input, '2468');
+    await userEvent.click(addBtn);
+    expect(screen.queryByText('Safe Space')).not.toBeInTheDocument();
+  });
+
+  it('quick-exits on double Escape and auto-locks when tab is hidden', async () => {
+    render(<App />);
+    await unlockToHome('2468');
+    expect(screen.getByText('Safe Space')).toBeInTheDocument();
+
+    // Double Escape returns to PeriodTracker
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByText('Safe Space')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Water amount (ml)')).toBeInTheDocument();
+
+    // Unlock again and hide tab -> auto-locks
+    await userEvent.type(screen.getByLabelText('Water amount (ml)'), '2468');
+    await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
+    await waitFor(() => expect(screen.getByText('Safe Space')).toBeInTheDocument());
+
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    fireEvent(document, new Event('visibilitychange'));
+    expect(screen.queryByText('Safe Space')).not.toBeInTheDocument();
+  });
+
+  it('shows 991/907 danger banner first when AI draft detects danger', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        transcript: 'He will kill me',
+        draft: { types: ['physical'], when: null, where: null, needs: [], details: 'He will kill me' },
+        missing: ['when', 'where', 'needs'],
+        danger: true,
+        hotlines: [
+          { id: 'hotline-police', name: 'Police Emergency', phone: '991' },
+          { id: 'hotline-redcross', name: 'Ethiopian Red Cross Ambulance', phone: '907' },
+        ],
+      }),
+    });
+
+    render(
+      <TypesStep
+        types={[]}
+        details=""
+        onChange={() => {}}
+        onApplyDraft={() => {}}
+        onNext={() => {}}
+        onBack={() => {}}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /draft with ai/i }));
+    await userEvent.type(screen.getByLabelText('AI draft text'), 'He will kill me');
+    await userEvent.click(screen.getByRole('button', { name: /draft report/i }));
+
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Draft emergency hotlines' })).toBeInTheDocument());
+    expect(screen.getByText(/991/)).toBeInTheDocument();
+    expect(screen.getByText(/907/)).toBeInTheDocument();
   });
 });

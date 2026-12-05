@@ -3,6 +3,7 @@ import os
 import urllib.error
 import urllib.request
 from pathlib import Path
+from ai.redact import redact_pii
 
 _ROOT_DIR = Path(__file__).resolve().parent.parent
 _CARDS_PATH = Path(__file__).resolve().parent / "qa_cards.json"
@@ -109,11 +110,12 @@ def _match_card_llm(question: str):
     card_summaries = "\n".join(
         f"- {c['id']}: {c['answer_en']}" for c in cards
     )
+    safe_question = redact_pii(question)
     prompt = (
         "You are a classifier for a survivor support app. "
         "Pick the single best matching card_id from the list below for the user's question, "
         "or reply 'none' if none fit. Reply with ONLY the card_id or 'none'.\n\n"
-        f"Cards:\n{card_summaries}\n\nQuestion: {question}"
+        f"Cards:\n{card_summaries}\n\nQuestion: {safe_question}"
     )
     endpoint = os.environ.get("LLM_API_URL", "https://api.openai.com/v1/chat/completions")
     model = os.environ.get("LLM_MODEL", "gpt-4o-mini")
