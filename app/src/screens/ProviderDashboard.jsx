@@ -89,7 +89,7 @@ export default function ProviderDashboard() {
   return (
     <div className="page">
       <div className="demo-banner">
-        <strong>Provider Dashboard (Demo)</strong> — Separate from the survivor calculator app.
+        <strong>Provider Dashboard (Demo)</strong> — Separate from the survivor app.
       </div>
 
       {!unlocked ? (

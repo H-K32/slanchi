@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Calculator from './screens/Calculator.jsx';
+import PeriodTracker from './screens/PeriodTracker.jsx';
 import Home from './screens/Home.jsx';
 import ReportFlow from './screens/ReportFlow.jsx';
 import CaseCode from './screens/CaseCode.jsx';
@@ -11,6 +11,8 @@ import TopBar from './components/TopBar.jsx';
 import { TRANSLATIONS } from './i18n.js';
 import './styles.css';
 
+// Storage key kept from the calculator disguise so existing saved unlock
+// codes continue to work after the UI swap.
 const CALC_CODE_KEY = 'calc_pref_v1';
 
 function loadSavedCode() {
@@ -26,7 +28,7 @@ export default function App() {
     typeof window !== 'undefined' &&
     (window.location.pathname === '/provider' || window.location.hash === '#provider');
 
-  const [screen, setScreen] = useState('calculator');
+  const [screen, setScreen] = useState('tracker');
   const [lang, setLang] = useState('en');
   const [caseCode, setCaseCode] = useState(null);
   const [openCode, setOpenCode] = useState(loadSavedCode);
@@ -55,7 +57,7 @@ export default function App() {
   function exit() {
     setCaseCode(null);
     setSessionKey(k => k + 1);
-    setScreen('calculator');
+    setScreen('tracker');
   }
 
   function handleReportSuccess(code) {
@@ -65,8 +67,8 @@ export default function App() {
 
   return (
     <div key={sessionKey}>
-      {screen === 'calculator' ? (
-        <Calculator
+      {screen === 'tracker' ? (
+        <PeriodTracker
           openCode={openCode}
           onOpenCodeChange={updateOpenCode}
           onUnlock={() => setScreen('home')}
