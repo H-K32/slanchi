@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { submitReport } from '../../api.js';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
+import { TRANSLATIONS } from '../../i18n.js';
 
 function formatErrors(data) {
   if (typeof data === 'string') return data;
@@ -9,7 +10,9 @@ function formatErrors(data) {
     .join('\n');
 }
 
-export default function SendStep({ form, inDanger, receiver, onSuccess, onBack }) {
+export default function SendStep({ lang = 'en', form, inDanger, receiver, onSuccess, onBack }) {
+  const r = TRANSLATIONS[lang].report;
+  const t = r.send;
   const [anonymous, setAnonymous] = useState(true);
   const [contact, setContact] = useState('');
   const [consent, setConsent] = useState(false);
@@ -41,7 +44,7 @@ export default function SendStep({ form, inDanger, receiver, onSuccess, onBack }
         setError(formatErrors(data));
       }
     } catch {
-      setError('Could not reach the server. Please check your connection and try again.');
+      setError(t.netErr);
     } finally {
       setSending(false);
     }
@@ -50,14 +53,13 @@ export default function SendStep({ form, inDanger, receiver, onSuccess, onBack }
   return (
     <div className="page">
       <div className="demo-banner">
-        <strong>Demo:</strong> your report goes to a simulated organisation, not to the services listed.
-        To get help now, call them.
+        <strong>{t.demoStrong}</strong> {t.demoText}
       </div>
 
       {inDanger && (
         <div className="danger-banner">
-          <strong>You said you are in danger.</strong> Please call{' '}
-          <a href="tel:991">991</a> or <a href="tel:907">907</a> if you need immediate help.
+          <strong>{t.dangerStrong}</strong> {t.dangerCall}{' '}
+          <a href="tel:991">991</a> {t.dangerOr} <a href="tel:907">907</a> {t.dangerEnd}
         </div>
       )}
 
@@ -65,19 +67,19 @@ export default function SendStep({ form, inDanger, receiver, onSuccess, onBack }
 
       <div className="card">
         <div className="toggle-row">
-          <span>Send anonymously</span>
+          <span>{t.anonymous}</span>
           <button
             type="button"
             className={`switch${anonymous ? ' on' : ''}`}
             aria-pressed={anonymous}
-            aria-label="Send anonymously"
+            aria-label={t.anonymous}
             onClick={() => setAnonymous(a => !a)}
           />
         </div>
         {!anonymous && (
           <input
             type="tel"
-            placeholder="Phone or contact (optional)"
+            placeholder={t.contactPlaceholder}
             value={contact}
             onChange={e => setContact(e.target.value)}
             style={{ marginTop: 10 }}
@@ -92,18 +94,18 @@ export default function SendStep({ form, inDanger, receiver, onSuccess, onBack }
             checked={consent}
             onChange={e => setConsent(e.target.checked)}
           />
-          <span>I understand what will be shared and I consent to sending this report.</span>
+          <span>{t.consent}</span>
         </label>
       </div>
 
       <div className="step-nav">
-        <button className="btn-secondary" onClick={onBack} disabled={sending}>Back</button>
+        <button className="btn-secondary" onClick={onBack} disabled={sending}>{r.back}</button>
         <button
           className="btn-primary"
           onClick={handleSend}
           disabled={!consent || sending}
         >
-          {sending ? 'Sending…' : 'Send report'}
+          {sending ? t.sending : t.sendBtn}
         </button>
       </div>
     </div>

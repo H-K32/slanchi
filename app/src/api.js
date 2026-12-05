@@ -52,6 +52,14 @@ export async function draftReport({ text, audioFile }) {
   return post('/api/ai/draft/', { text });
 }
 
+export async function fetchProviderMe(providerKey) {
+  const res = await fetch(`${BASE}/api/provider/me/`, {
+    headers: { 'X-Provider-Key': providerKey },
+  });
+  const data = await res.json();
+  return { ok: res.ok, status: res.status, data };
+}
+
 export async function fetchProviderReports(providerKey) {
   const res = await fetch(`${BASE}/api/provider/reports/`, {
     headers: { 'X-Provider-Key': providerKey },
