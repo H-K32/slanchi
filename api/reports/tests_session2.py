@@ -152,7 +152,7 @@ class DirectoryViewTests(TestCase):
     def test_no_filter_returns_all(self):
         res = self.client.get(DIR_URL)
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(len(res.data), 9)
+        self.assertEqual(len(res.data), 18)
 
     def test_region_filter_includes_national(self):
         res = self.client.get(DIR_URL + "?region=addis_ababa")

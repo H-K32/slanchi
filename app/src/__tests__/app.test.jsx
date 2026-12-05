@@ -8,6 +8,7 @@ import CheckStatus from '../screens/CheckStatus.jsx';
 import Ask from '../screens/Ask.jsx';
 import ProviderDashboard from '../screens/ProviderDashboard.jsx';
 import TypesStep from '../screens/report/TypesStep.jsx';
+import Directory from '../screens/Directory.jsx';
 
 const BASE_FORM = {
   types: ['physical'], needs: ['legal'], when: '', where: '',
@@ -436,5 +437,79 @@ describe('Unlock code persistence and AMH/ENG switch', () => {
     await userEvent.click(screen.getByRole('button', { name: 'ቀጥል' }));
 
     expect(screen.getByText(/ምን ተፈጠረ\?/)).toBeInTheDocument();
+  });
+});
+
+// ── Directory redesign ────────────────────────────────────────────────────────
+
+describe('Directory redesign', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const SAMPLE_DIR = [
+    { id: 'hotline-police', name: 'Police Emergency', kind: 'hotline', region: 'national', phone: '991', checked_online: '2026-12-03', verified_by_call: false },
+    { id: 'hotline-ewla', name: 'Ethiopian Women Lawyers Association', kind: 'hotline', region: 'national', phone: '7711', checked_online: '2026-12-03', verified_by_call: false },
+    { id: 'osc-gandhi', name: 'Gandhi Memorial Hospital', kind: 'one_stop_centre', region: 'addis_ababa', phone: null, checked_online: '2026-12-03', verified_by_call: false },
+    { id: 'osc-adama', name: 'Adama Hospital', kind: 'one_stop_centre', region: 'adama', phone: null, checked_online: '2026-12-03', verified_by_call: false },
+  ];
+
+  it('builds dynamic region chips, keeps national entries, filters by search, and recommends first call', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => SAMPLE_DIR,
+    });
+
+    render(<Directory />);
+
+    await waitFor(() => expect(screen.getByText('Gandhi Memorial Hospital')).toBeInTheDocument());
+    expect(screen.getAllByText('Phone number not listed yet')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Addis Ababa' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Adama' })).toBeInTheDocument();
+
+    // Clicking map pin for Adama sets region filter while keeping National entries
+    await userEvent.click(screen.getByRole('button', { name: /filter by adama/i }));
+    expect(screen.getByText('Adama Hospital')).toBeInTheDocument();
+    expect(screen.getByText('Police Emergency')).toBeInTheDocument();
+    expect(screen.queryByText('Gandhi Memorial Hospital')).not.toBeInTheDocument();
+
+    // Search by phone number
+    await userEvent.type(screen.getByLabelText('Search directory'), '7711');
+    expect(screen.getByText('Ethiopian Women Lawyers Association')).toBeInTheDocument();
+    expect(screen.queryByText('Adama Hospital')).not.toBeInTheDocument();
+
+    // Clear search and select legal recommendation
+    await userEvent.clear(screen.getByLabelText('Search directory'));
+    await userEvent.selectOptions(screen.getByLabelText('What do you need right now?'), 'legal');
+    expect(screen.getByRole('status')).toHaveTextContent('Ethiopian Women Lawyers Association');
+  });
+
+  it('supports clicking city without services, zoom controls, and Find a city search', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => SAMPLE_DIR,
+    });
+
+    render(<Directory />);
+    await waitFor(() => expect(screen.getByText('Gandhi Memorial Hospital')).toBeInTheDocument());
+
+    // Click a non-service city dot (Hawassa)
+    await userEvent.click(screen.getByRole('button', { name: 'Select Hawassa' }));
+    expect(screen.getByText(/No local entries for Hawassa yet\. National hotlines above work from anywhere\./)).toBeInTheDocument();
+    expect(screen.getByText('Police Emergency')).toBeInTheDocument();
+
+    // Zoom in and reset via controls
+    const svg = screen.getByRole('img', { name: 'Ethiopia service regions map' });
+    expect(svg).toHaveAttribute('viewBox', '0.00 0.00 450.00 345.00');
+    await userEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    expect(svg.getAttribute('viewBox')).not.toBe('0.00 0.00 450.00 345.00');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset map' }));
+    expect(svg).toHaveAttribute('viewBox', '0.00 0.00 450.00 345.00');
+
+    // Find a city search
+    await userEvent.type(screen.getByLabelText('Find a city'), 'Adama');
+    await userEvent.click(screen.getByRole('button', { name: 'Adama (1)' }));
+    expect(screen.getByText('Adama Hospital')).toBeInTheDocument();
+    expect(svg.getAttribute('viewBox')).not.toBe('0.00 0.00 450.00 345.00');
   });
 });

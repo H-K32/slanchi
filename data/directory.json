@@ -79,5 +79,86 @@
     "phone": null,
     "checked_online": "2026-12-03",
     "verified_by_call": false
+  },
+  {
+    "id": "osc-hawassa-uni",
+    "name": "Hawassa University Comprehensive Specialized Hospital",
+    "kind": "one_stop_centre",
+    "region": "hawassa",
+    "phone": null,
+    "checked_online": "2026-12-05",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-hawassa-adare",
+    "name": "Adare Hospital",
+    "kind": "one_stop_centre",
+    "region": "hawassa",
+    "phone": null,
+    "checked_online": "2026-12-05",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-bahirdar-felege",
+    "name": "Felege Hiwot Comprehensive Specialized Hospital",
+    "kind": "one_stop_centre",
+    "region": "bahir_dar",
+    "phone": null,
+    "checked_online": "2026-12-05",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-gondar-uni",
+    "name": "University of Gondar Comprehensive Specialized Hospital",
+    "kind": "one_stop_centre",
+    "region": "gondar",
+    "phone": null,
+    "checked_online": "2026-12-05",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-jimma-jmc",
+    "name": "Jimma Medical Center",
+    "kind": "one_stop_centre",
+    "region": "jimma",
+    "phone": null,
+    "checked_online": "2026-12-05",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-diredawa-dilchora",
+    "name": "Dil Chora Referral Hospital",
+    "kind": "one_stop_centre",
+    "region": "dire_dawa",
+    "phone": null,
+    "checked_online": "2026-12-05",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-harar-jugel",
+    "name": "Jugel Hospital",
+    "kind": "one_stop_centre",
+    "region": "harar",
+    "phone": null,
+    "checked_online": "2026-12-05",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-dessie-ref",
+    "name": "Dessie Referral Hospital",
+    "kind": "one_stop_centre",
+    "region": "dessie",
+    "phone": null,
+    "checked_online": "2026-12-05",
+    "verified_by_call": false
+  },
+  {
+    "id": "osc-jigjiga-karamara",
+    "name": "Karamara General Hospital",
+    "kind": "one_stop_centre",
+    "region": "jigjiga",
+    "phone": null,
+    "checked_online": "2026-12-05",
+    "verified_by_call": false
   }
 ]
