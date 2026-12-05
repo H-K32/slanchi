@@ -11,7 +11,7 @@ export const CITIES = [
   { name: 'Jigjiga',      lat: 9.35,  lng: 42.80, rank: 1 },
 
   // Rank 2: Secondary cities
-  { name: 'Dessie',       lat: 11.13, lng: 39.63, rank: 2 },
+  { name: 'Dessie',       lat: 11.13, lng: 39.64, rank: 2 },
   { name: 'Harar',        lat: 9.31,  lng: 42.12, rank: 2 },
   { name: 'Shashemene',   lat: 7.20,  lng: 38.60, rank: 2 },
   { name: 'Bishoftu',     lat: 8.75,  lng: 38.98, rank: 2 },
@@ -53,4 +53,6 @@ export const CITIES = [
   { name: 'Wukro',        lat: 13.79, lng: 39.60, rank: 3 },
   { name: 'Alamata',      lat: 12.42, lng: 39.55, rank: 3 },
   { name: 'Kebri Dehar',  lat: 6.73,  lng: 44.28, rank: 3 },
+  { name: 'Bule Hora',    lat: 5.63,  lng: 38.25, rank: 3 },
+  { name: 'Dubti',        lat: 11.74, lng: 41.08, rank: 3 },
 ];

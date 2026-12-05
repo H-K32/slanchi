@@ -35,7 +35,7 @@ function buildNearestCities(selectedCity, entries) {
 
   const countsByRegion = new Map();
   for (const e of entries) {
-    if (e.region && e.region !== 'national') {
+    if (e.region && normalizeCityKey(e.region) !== 'national') {
       countsByRegion.set(e.region, (countsByRegion.get(e.region) ?? 0) + 1);
     }
   }
@@ -67,19 +67,19 @@ function scoreEntry(entry, needs, selectedKey, nearestRegionKey) {
   const entryKey = normalizeCityKey(entry.region);
   if (selectedKey && entryKey === selectedKey) score += 15;
   else if (nearestRegionKey && entryKey === nearestRegionKey) score += 8;
-  else if (entry.region === 'national') score += 5;
+  else if (entryKey === 'national') score += 5;
 
   return score;
 }
 
 function reasonFor(entry, needs, selectedKey) {
   const matchedTags = (entry.tags ?? []).filter(t => needs.includes(t));
-  const area = entry.region === 'national' ? 'national line' : formatRegionName(entry.region);
+  const area = normalizeCityKey(entry.region) === 'national' ? 'national line' : formatRegionName(entry.region);
   const tagText = matchedTags.length ? matchedTags.join(' & ') : 'support';
   if (selectedKey && normalizeCityKey(entry.region) === selectedKey) {
     return `Local ${tagText} support in ${area}.`;
   }
-  if (entry.region === 'national') {
+  if (normalizeCityKey(entry.region) === 'national') {
     return `24/7 or national ${tagText} hotline.`;
   }
   return `Nearest ${tagText} centre in ${area}.`;
@@ -96,7 +96,7 @@ export function recommend(needOrText, entries = [], selectedCity = '') {
 
   const selectedKey = normalizeCityKey(selectedCity);
   const hasLocal = selectedKey
-    ? entries.some(e => e.region !== 'national' && normalizeCityKey(e.region) === selectedKey)
+    ? entries.some(e => normalizeCityKey(e.region) !== 'national' && normalizeCityKey(e.region) === selectedKey)
     : true;
 
   const nearest = selectedKey && !hasLocal ? buildNearestCities(selectedCity, entries) : [];

@@ -484,21 +484,6 @@ textarea:focus {
 .map-city-dot {
   cursor: pointer;
 }
-@media (prefers-color-scheme: dark) {
-  .region-map-box {
-    background: #14171b;
-    border-color: #2b3431;
-  }
-  .map-land {
-    fill: #1f2b28;
-    stroke: #4d635d;
-  }
-  .map-ctrl-btn {
-    background: #1d2227;
-    border-color: #36413e;
-    color: #eef3f1;
-  }
-}
 .dir-phone {
   display: inline-block;
   font-size: 18px;

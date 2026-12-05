@@ -447,11 +447,11 @@ describe('Directory redesign', () => {
   afterEach(() => vi.restoreAllMocks());
 
   const SAMPLE_DIR = [
-    { id: 'hotline-police', name: 'Police Emergency', kind: 'hotline', region: 'national', phone: '991', checked_online: '2026-12-03', verified_by_call: false, tags: ['danger', 'abuse'] },
-    { id: 'hotline-redcross', name: 'Ethiopian Red Cross Ambulance', kind: 'hotline', region: 'national', phone: '907', checked_online: '2026-12-03', verified_by_call: false, tags: ['medical'] },
-    { id: 'hotline-ewla', name: 'Ethiopian Women Lawyers Association', kind: 'hotline', region: 'national', phone: '7711', checked_online: '2026-12-03', verified_by_call: false, tags: ['legal', 'abuse'] },
-    { id: 'osc-gandhi', name: 'Gandhi Memorial Hospital', kind: 'one_stop_centre', region: 'addis_ababa', phone: null, checked_online: '2026-12-03', verified_by_call: false, tags: ['medical', 'abuse'] },
-    { id: 'osc-adama', name: 'Adama Hospital', kind: 'one_stop_centre', region: 'adama', phone: null, checked_online: '2026-12-03', verified_by_call: false, tags: ['medical', 'abuse'] },
+    { id: 'hotline-police', name: 'Police Emergency', kind: 'hotline', region: 'National', phone: '991', checked_online: true, verified_by_call: false, verified_at: null, tags: ['danger', 'abuse'], notes: 'Addis Ababa police line' },
+    { id: 'hotline-redcross', name: 'Ethiopian Red Cross Ambulance', kind: 'hotline', region: 'National', phone: '907', checked_online: true, verified_by_call: false, verified_at: null, tags: ['medical'] },
+    { id: 'hotline-ewla', name: 'Ethiopian Women Lawyers Association (national GBV hotline)', kind: 'hotline', region: 'National', phone: '7711', checked_online: true, verified_by_call: true, verified_at: '2026-12-04', tags: ['legal', 'abuse'], notes: 'Toll-free.' },
+    { id: 'osc-gandhi', name: 'Gandhi Memorial Hospital One Stop Centre', kind: 'one_stop_centre', region: 'Addis Ababa', phone: '+251 11 551 8185', checked_online: true, verified_by_call: false, verified_at: null, tags: ['medical', 'abuse'] },
+    { id: 'osc-dilla', name: 'Dilla University Referral Hospital One Stop Center', kind: 'one_stop_centre', region: 'Dilla', phone: null, checked_online: true, verified_by_call: false, verified_at: null, tags: ['medical', 'abuse', 'legal'] },
   ];
 
   it('builds dynamic region chips, keeps national entries, filters by search, and recommends first call', async () => {
@@ -463,21 +463,23 @@ describe('Directory redesign', () => {
 
     render(<Directory />);
 
-    await waitFor(() => expect(screen.getByText('Gandhi Memorial Hospital')).toBeInTheDocument());
-    expect(screen.getAllByText('Phone number not listed yet')).toHaveLength(2);
+    await waitFor(() => expect(screen.getByText('Gandhi Memorial Hospital One Stop Centre')).toBeInTheDocument());
+    expect(screen.getByText('Phone number not listed yet')).toBeInTheDocument();
+    expect(screen.getByText('Verified by call on 2026-12-04')).toBeInTheDocument();
+    expect(screen.getByText('Toll-free.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Addis Ababa' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Adama' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dilla' })).toBeInTheDocument();
     expect(screen.getByText('Call now (works from anywhere)')).toBeInTheDocument();
 
-    // Clicking map pin for Adama sets region filter while keeping National entries
-    await userEvent.click(screen.getByRole('button', { name: /filter by adama/i }));
-    expect(screen.getByText('Adama Hospital')).toBeInTheDocument();
+    // Clicking map pin for Dilla sets region filter while keeping National entries
+    await userEvent.click(screen.getByRole('button', { name: /filter by dilla/i }));
+    expect(screen.getByText('Dilla University Referral Hospital One Stop Center')).toBeInTheDocument();
     expect(screen.getByText('Police Emergency')).toBeInTheDocument();
-    expect(screen.queryByText('Gandhi Memorial Hospital')).not.toBeInTheDocument();
+    expect(screen.queryByText('Gandhi Memorial Hospital One Stop Centre')).not.toBeInTheDocument();
 
-    // Search by phone number
-    await userEvent.type(screen.getByLabelText('Search directory'), 'Adama');
-    expect(screen.getByText('Adama Hospital')).toBeInTheDocument();
+    // Search by city
+    await userEvent.type(screen.getByLabelText('Search directory'), 'Dilla');
+    expect(screen.getByText('Dilla University Referral Hospital One Stop Center')).toBeInTheDocument();
 
     // Clear search and select legal recommendation
     await userEvent.clear(screen.getByLabelText('Search directory'));
@@ -493,11 +495,11 @@ describe('Directory redesign', () => {
     });
 
     render(<Directory />);
-    await waitFor(() => expect(screen.getByText('Gandhi Memorial Hospital')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Gandhi Memorial Hospital One Stop Centre')).toBeInTheDocument());
 
     // Click a non-service city dot (Hawassa)
     await userEvent.click(screen.getByRole('button', { name: 'Select Hawassa' }));
-    expect(screen.getByText(/No local entries for Hawassa yet\./)).toBeInTheDocument();
+    expect(screen.getByText(/No confirmed local service listed/i)).toBeInTheDocument();
     expect(screen.getAllByText('Police Emergency').length).toBeGreaterThan(0);
 
     // Zoom in and reset via controls
@@ -509,16 +511,16 @@ describe('Directory redesign', () => {
     expect(svg.getAttribute('viewBox')).toBe(initialVb);
 
     // Find a city search
-    await userEvent.type(screen.getByLabelText('Find a city'), 'Adama');
-    await userEvent.click(screen.getByRole('button', { name: 'Adama (1)' }));
-    expect(screen.getByText('Adama Hospital')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Find a city'), 'Dilla');
+    await userEvent.click(screen.getByRole('button', { name: 'Dilla (1)' }));
+    expect(screen.getByText('Dilla University Referral Hospital One Stop Center')).toBeInTheDocument();
     expect(svg.getAttribute('viewBox')).not.toBe(initialVb);
   });
 
   it('recommends nearest cities for Chiro, handles English/Amharic urgent text, empty fallback, and never says safe', () => {
     const chiro = recommend('medical', SAMPLE_DIR, 'Chiro');
     expect(chiro.nearest.length).toBeGreaterThan(0);
-    expect(chiro.nearest[0].name).toBe('Adama');
+    expect(chiro.nearest[0].name).toBe('Addis Ababa');
 
     const enUrgent = recommend('he beat me', SAMPLE_DIR, '');
     expect(enUrgent.urgent).toBe(true);

@@ -7,10 +7,10 @@ import { formatRegionName, normalizeCityKey } from '../utils/regions.js';
 
 // Offline fallback matching data/directory.json schema
 const FALLBACK = [
-  { id: 'hotline-police',   name: 'Police Emergency',                    kind: 'hotline', region: 'national', phone: '991',  checked_online: '2026-12-03', verified_by_call: false, tags: ['danger', 'abuse'] },
-  { id: 'hotline-redcross', name: 'Ethiopian Red Cross Ambulance',       kind: 'hotline', region: 'national', phone: '907',  checked_online: '2026-12-03', verified_by_call: false, tags: ['medical'] },
-  { id: 'hotline-ewla',     name: 'Ethiopian Women Lawyers Association', kind: 'hotline', region: 'national', phone: '7711', checked_online: '2026-12-03', verified_by_call: false, tags: ['legal', 'abuse'] },
-  { id: 'hotline-msi',      name: 'MSI Ethiopia',                        kind: 'hotline', region: 'national', phone: '8044', checked_online: '2026-12-03', verified_by_call: false, tags: ['reproductive'] },
+  { id: 'hotline-police',   name: 'Police Emergency',                    kind: 'hotline', region: 'National', phone: '991',  checked_online: true, verified_by_call: false, verified_at: null, tags: ['danger', 'abuse'] },
+  { id: 'hotline-redcross', name: 'Ethiopian Red Cross Ambulance',       kind: 'hotline', region: 'National', phone: '907',  checked_online: true, verified_by_call: false, verified_at: null, tags: ['medical'] },
+  { id: 'hotline-ewla',     name: 'Ethiopian Women Lawyers Association (national GBV hotline)', kind: 'hotline', region: 'National', phone: '7711', checked_online: true, verified_by_call: false, verified_at: null, tags: ['legal', 'abuse'] },
+  { id: 'hotline-msi',      name: 'MSI Ethiopia',                        kind: 'hotline', region: 'National', phone: '8044', checked_online: true, verified_by_call: false, verified_at: null, tags: ['reproductive', 'medical'] },
 ];
 
 function normalizeEntry(raw) {
@@ -47,9 +47,17 @@ function Entry({ entry, highlighted, cardRef }) {
         <p className="muted" style={{ marginTop: 4 }}>Phone number not listed yet</p>
       )}
 
-      {!entry.verified_by_call && (
-        <span className="unverified">Not yet verified by call</span>
+      {entry.notes && (
+        <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>{entry.notes}</p>
       )}
+
+      {entry.verified_by_call && entry.verified_at ? (
+        <span className="unverified" style={{ background: '#dcefe6', color: '#14543a' }}>
+          Verified by call on {entry.verified_at}
+        </span>
+      ) : !entry.verified_by_call ? (
+        <span className="unverified">Not yet verified by call</span>
+      ) : null}
     </div>
   );
 }
@@ -91,7 +99,7 @@ export default function Directory({ lang = 'en' }) {
   const { regions, regionCounts } = useMemo(() => {
     const counts = {};
     for (const e of entries) {
-      if (e.region && e.region !== 'national') {
+      if (e.region && normalizeCityKey(e.region) !== 'national') {
         counts[e.region] = (counts[e.region] ?? 0) + 1;
       }
     }
@@ -99,21 +107,21 @@ export default function Directory({ lang = 'en' }) {
   }, [entries]);
 
   const nationalEntries = useMemo(
-    () => entries.filter(e => e.region === 'national'),
+    () => entries.filter(e => normalizeCityKey(e.region) === 'national'),
     [entries]
   );
 
   const hasLocalForSelected = useMemo(() => {
     const selKey = normalizeCityKey(region);
     if (!selKey) return true;
-    return entries.some(e => e.region !== 'national' && normalizeCityKey(e.region) === selKey);
+    return entries.some(e => normalizeCityKey(e.region) !== 'national' && normalizeCityKey(e.region) === selKey);
   }, [entries, region]);
 
   const filteredLocal = useMemo(() => {
     const q = search.trim().toLowerCase();
     const selKey = normalizeCityKey(region);
     return entries.filter(e => {
-      if (e.region === 'national') return false;
+      if (normalizeCityKey(e.region) === 'national') return false;
       const matchesRegion = !selKey || normalizeCityKey(e.region) === selKey;
       if (!matchesRegion) return false;
       if (!q) return true;
@@ -137,7 +145,7 @@ export default function Directory({ lang = 'en' }) {
       setHighlightedId(null);
       return;
     }
-    if (region && target.region !== 'national' && normalizeCityKey(target.region) !== normalizeCityKey(region)) {
+    if (region && normalizeCityKey(target.region) !== 'national' && normalizeCityKey(target.region) !== normalizeCityKey(region)) {
       setRegion('');
     }
     setSearch('');
@@ -218,7 +226,7 @@ export default function Directory({ lang = 'en' }) {
 
           {!loading && !search.trim() && region && !hasLocalForSelected && (
             <div className="card muted" role="status">
-              No local entries for {formatRegionName(region)} yet.
+              No confirmed local service listed for {formatRegionName(region)}.
             </div>
           )}
 

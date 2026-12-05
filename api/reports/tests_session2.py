@@ -152,32 +152,32 @@ class DirectoryViewTests(TestCase):
     def test_no_filter_returns_all(self):
         res = self.client.get(DIR_URL)
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(len(res.data), 18)
+        self.assertEqual(len(res.data), 12)
 
     def test_region_filter_includes_national(self):
         res = self.client.get(DIR_URL + "?region=addis_ababa")
-        regions = {e["region"] for e in res.data}
+        regions = {e["region"].lower() for e in res.data}
         self.assertIn("national", regions)
 
     def test_region_filter_includes_region_entries(self):
         res = self.client.get(DIR_URL + "?region=addis_ababa")
-        region_entries = [e for e in res.data if e["region"] == "addis_ababa"]
-        self.assertEqual(len(region_entries), 3)
+        region_entries = [e for e in res.data if e["region"].lower() == "addis ababa"]
+        self.assertEqual(len(region_entries), 2)
 
     def test_region_filter_excludes_other_regions(self):
-        res = self.client.get(DIR_URL + "?region=adama")
+        res = self.client.get(DIR_URL + "?region=dilla")
         for e in res.data:
-            self.assertIn(e["region"], ("national", "adama"))
+            self.assertIn(e["region"].lower(), ("national", "dilla"))
 
     def test_mekelle_filter(self):
         res = self.client.get(DIR_URL + "?region=mekelle")
         names = [e["name"] for e in res.data]
-        self.assertIn("Ayder Hospital", names)
+        self.assertIn("Ayder Hospital One-Stop Center", names)
 
     def test_other_region_returns_only_national(self):
         res = self.client.get(DIR_URL + "?region=other")
         for e in res.data:
-            self.assertEqual(e["region"], "national")
+            self.assertEqual(e["region"].lower(), "national")
 
     def test_entry_fields_present(self):
         res = self.client.get(DIR_URL)
@@ -300,7 +300,7 @@ class SuggestionsContactsTests(TestCase):
 
     def test_sexual_with_region_adds_centre(self):
         ids = self._ids(types=["sexual"], region="addis_ababa")
-        centre_ids = {"osc-gandhi", "osc-menelik", "osc-tirunesh"}
+        centre_ids = {"osc-gandhi", "osc-menelik"}
         self.assertTrue(centre_ids & set(ids))
 
     def test_sexual_within_72h_adds_message(self):
@@ -312,10 +312,10 @@ class SuggestionsContactsTests(TestCase):
         self.assertFalse(any("72" in m for m in res.data["messages"]))
 
     def test_health_need_adds_centre_and_8044(self):
-        phones = self._phones(needs=["health"], region="adama")
+        phones = self._phones(needs=["health"], region="mekelle")
         self.assertIn("8044", phones)
-        ids = self._ids(needs=["health"], region="adama")
-        self.assertIn("osc-adama", ids)
+        ids = self._ids(needs=["health"], region="mekelle")
+        self.assertIn("osc-ayder", ids)
 
     def test_safety_need_adds_991_and_centre(self):
         phones = self._phones(needs=["safety"], region="addis_ababa")

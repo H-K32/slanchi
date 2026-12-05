@@ -9,9 +9,13 @@ _ENTRIES = None
 def _load_directory():
     global _ENTRIES
     if _ENTRIES is None:
-        with open(_DIR_PATH) as f:
+        with open(_DIR_PATH, encoding="utf-8") as f:
             _ENTRIES = json.load(f)
     return _ENTRIES
+
+
+def _norm(value):
+    return (value or "").strip().lower().replace(" ", "_")
 
 
 def _by_phone(phone):
@@ -19,7 +23,8 @@ def _by_phone(phone):
 
 
 def _centres_for(region):
-    return [e for e in _load_directory() if e["kind"] == "one_stop_centre" and e["region"] == region]
+    target = _norm(region)
+    return [e for e in _load_directory() if e["kind"] == "one_stop_centre" and _norm(e["region"]) == target]
 
 
 def build_suggestions(types, needs, region, under_18, in_danger, within_72h):

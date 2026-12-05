@@ -2,233 +2,332 @@
   {
     "id": "hotline-police",
     "name": "Police Emergency",
+    "name_am": null,
     "kind": "hotline",
-    "region": "national",
+    "region": "National",
+    "city": null,
+    "address": null,
     "phone": "991",
-    "checked_online": "2026-12-03",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "emergency police response"
+    ],
     "tags": [
       "danger",
       "abuse"
-    ]
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
+    "verified_by_call": false,
+    "verified_at": null,
+    "source": "https://travel.state.gov/en/international-travel/travel-advisories/ethiopia.html",
+    "notes": "Source describes 991 as the Addis Ababa police number; coverage elsewhere not confirmed."
   },
   {
     "id": "hotline-redcross",
     "name": "Ethiopian Red Cross Ambulance",
+    "name_am": null,
     "kind": "hotline",
-    "region": "national",
+    "region": "National",
+    "city": null,
+    "address": null,
     "phone": "907",
-    "checked_online": "2026-12-03",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "emergency ambulance"
+    ],
     "tags": [
       "medical"
-    ]
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
+    "verified_by_call": false,
+    "verified_at": null,
+    "source": "https://travel.state.gov/en/international-travel/travel-advisories/ethiopia.html",
+    "notes": "Source describes 907 as the Red Cross ambulance in Addis Ababa."
   },
   {
     "id": "hotline-ewla",
-    "name": "Ethiopian Women Lawyers Association",
+    "name": "Ethiopian Women Lawyers Association (national GBV hotline)",
+    "name_am": null,
     "kind": "hotline",
-    "region": "national",
+    "region": "National",
+    "city": null,
+    "address": null,
     "phone": "7711",
-    "checked_online": "2026-12-03",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [
+      "Amharic",
+      "Afan Oromo",
+      "Tigrigna"
+    ],
+    "services": [
+      "free legal advice",
+      "referrals"
+    ],
     "tags": [
       "legal",
       "abuse"
-    ]
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
+    "verified_by_call": false,
+    "verified_at": null,
+    "source": "https://ethiopia.unfpa.org/en/news/unfpa-supported-hotline-sexual-and-gender-based-violence-launched",
+    "notes": "Toll-free."
   },
   {
     "id": "hotline-msi",
     "name": "MSI Ethiopia",
+    "name_am": null,
     "kind": "hotline",
-    "region": "national",
+    "region": "National",
+    "city": null,
+    "address": null,
     "phone": "8044",
-    "checked_online": "2026-12-03",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "confidential health and survivor support"
+    ],
     "tags": [
-      "reproductive"
-    ]
+      "reproductive",
+      "medical"
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
+    "verified_by_call": false,
+    "verified_at": null,
+    "source": "https://x.com/EUinEthiopia/status/2125545049291415595",
+    "notes": "Toll-free. Listed in an EU in Ethiopia post, 25 Nov 2026."
   },
   {
     "id": "osc-gandhi",
-    "name": "Gandhi Memorial Hospital",
+    "name": "Gandhi Memorial Hospital One Stop Centre",
+    "name_am": null,
     "kind": "one_stop_centre",
-    "region": "addis_ababa",
-    "phone": null,
-    "checked_online": "2026-12-03",
-    "verified_by_call": false,
+    "region": "Addis Ababa",
+    "city": "Addis Ababa",
+    "address": null,
+    "phone": "+251 11 551 8185",
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "One Stop Centre for survivors of gender-based violence"
+    ],
     "tags": [
       "medical",
       "abuse"
-    ]
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
+    "verified_by_call": false,
+    "verified_at": null,
+    "source": "https://ethiopia.unfpa.org/en/news/canadian-minister-international-cooperation-visits-unfpa-supported-one-stop-center-gandhi",
+    "notes": "Phone is the hospital main line (several business directories agree), not a direct One Stop Centre line: ask for the One Stop Centre. One Facebook page lists +251 11 551 4981 instead. Verify by call."
   },
   {
     "id": "osc-menelik",
-    "name": "Menelik II Referral Hospital",
+    "name": "Menelik II Hospital One Stop Centre",
+    "name_am": null,
     "kind": "one_stop_centre",
-    "region": "addis_ababa",
+    "region": "Addis Ababa",
+    "city": "Addis Ababa",
+    "address": null,
     "phone": null,
-    "checked_online": "2026-12-03",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "One Stop Centre for survivors of gender-based violence"
+    ],
     "tags": [
       "medical",
       "abuse"
-    ]
-  },
-  {
-    "id": "osc-tirunesh",
-    "name": "Tirunesh Beijing General Hospital",
-    "kind": "one_stop_centre",
-    "region": "addis_ababa",
-    "phone": null,
-    "checked_online": "2026-12-03",
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
     "verified_by_call": false,
-    "tags": [
-      "medical",
-      "abuse"
-    ]
-  },
-  {
-    "id": "osc-adama",
-    "name": "Adama Hospital",
-    "kind": "one_stop_centre",
-    "region": "adama",
-    "phone": null,
-    "checked_online": "2026-12-03",
-    "verified_by_call": false,
-    "tags": [
-      "medical",
-      "abuse"
-    ]
+    "verified_at": null,
+    "source": "https://prod.lsa.umich.edu/lsa/news-events/all-news/search-news/criminal-record.html",
+    "notes": null
   },
   {
     "id": "osc-ayder",
-    "name": "Ayder Hospital",
+    "name": "Ayder Hospital One-Stop Center",
+    "name_am": null,
     "kind": "one_stop_centre",
-    "region": "mekelle",
+    "region": "Mekelle",
+    "city": "Mekelle",
+    "address": null,
     "phone": null,
-    "checked_online": "2026-12-03",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "One Stop Centre for survivors of gender-based violence"
+    ],
     "tags": [
       "medical",
       "abuse"
-    ]
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
+    "verified_by_call": false,
+    "verified_at": null,
+    "source": "https://ethiopia.unfpa.org/en/news/holistic-approach-gbv-survivors-sees-women-rebuilding-after-conflict",
+    "notes": null
   },
   {
-    "id": "osc-hawassa-uni",
-    "name": "Hawassa University Comprehensive Specialized Hospital",
+    "id": "osc-dilla",
+    "name": "Dilla University Referral Hospital One Stop Center",
+    "name_am": null,
     "kind": "one_stop_centre",
-    "region": "hawassa",
+    "region": "Dilla",
+    "city": "Dilla",
+    "address": null,
     "phone": null,
-    "checked_online": "2026-12-05",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "medico-legal, counselling and protection services"
+    ],
     "tags": [
       "medical",
-      "abuse"
-    ]
+      "abuse",
+      "legal"
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
+    "verified_by_call": false,
+    "verified_at": null,
+    "source": "https://ethiopia.unfpa.org/en/news/unfpa-supported-one-stop-center-launched",
+    "notes": null
   },
   {
-    "id": "osc-hawassa-adare",
-    "name": "Adare Hospital",
+    "id": "osc-bulehora",
+    "name": "Bule Hora Teaching Hospital One Stop Centre",
+    "name_am": null,
     "kind": "one_stop_centre",
-    "region": "hawassa",
+    "region": "Bule Hora",
+    "city": "Bule Hora",
+    "address": null,
     "phone": null,
-    "checked_online": "2026-12-05",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "medical care, psychosocial support, police and prosecutor on site"
+    ],
     "tags": [
       "medical",
-      "abuse"
-    ]
+      "abuse",
+      "legal"
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
+    "verified_by_call": false,
+    "verified_at": null,
+    "source": "https://www.unfpa.org/news/supporting-survivors-sexual-assault-ethiopia-and-working-stop-violence-it-starts",
+    "notes": null
   },
   {
-    "id": "osc-bahirdar-felege",
-    "name": "Felege Hiwot Comprehensive Specialized Hospital",
+    "id": "osc-dessie",
+    "name": "Dessie One-Stop Centre",
+    "name_am": null,
     "kind": "one_stop_centre",
-    "region": "bahir_dar",
+    "region": "Dessie",
+    "city": "Dessie",
+    "address": null,
     "phone": null,
-    "checked_online": "2026-12-05",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "medical, legal and psychosocial services for survivors"
+    ],
     "tags": [
       "medical",
-      "abuse"
-    ]
+      "abuse",
+      "legal"
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
+    "verified_by_call": false,
+    "verified_at": null,
+    "source": "https://reliefweb.int/report/ethiopia/government-ethiopia-and-unicef-inaugurate-one-stop-centre-which-provides-comprehensive-services-survivors-gender-based-violence",
+    "notes": "Inaugurated Nov 2022. The main Dessie hospital was reported damaged in the war and later restored; confirm this centre is operating before showing it as active."
   },
   {
-    "id": "osc-gondar-uni",
-    "name": "University of Gondar Comprehensive Specialized Hospital",
+    "id": "osc-dubti",
+    "name": "Dubti General Hospital One Stop Center",
+    "name_am": null,
     "kind": "one_stop_centre",
-    "region": "gondar",
+    "region": "Dubti",
+    "city": "Dubti",
+    "address": null,
     "phone": null,
-    "checked_online": "2026-12-05",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "emergency clinical care including post-rape treatment"
+    ],
     "tags": [
       "medical",
       "abuse"
-    ]
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
+    "verified_by_call": false,
+    "verified_at": null,
+    "source": "https://africa.ippf.org/blogs/silence-strength-survivor-centered-sgbv-response-afar",
+    "notes": null
   },
   {
-    "id": "osc-jimma-jmc",
-    "name": "Jimma Medical Center",
+    "id": "osc-jinka",
+    "name": "Jinka One-Stop Center",
+    "name_am": null,
     "kind": "one_stop_centre",
-    "region": "jimma",
+    "region": "Jinka",
+    "city": "Jinka",
+    "address": null,
     "phone": null,
-    "checked_online": "2026-12-05",
-    "verified_by_call": false,
+    "alt_phone": null,
+    "hours": null,
+    "languages": [],
+    "services": [
+      "One Stop Centre for survivors of gender-based violence"
+    ],
     "tags": [
       "medical",
       "abuse"
-    ]
-  },
-  {
-    "id": "osc-diredawa-dilchora",
-    "name": "Dil Chora Referral Hospital",
-    "kind": "one_stop_centre",
-    "region": "dire_dawa",
-    "phone": null,
-    "checked_online": "2026-12-05",
+    ],
+    "cost": null,
+    "accessible": null,
+    "checked_online": true,
     "verified_by_call": false,
-    "tags": [
-      "medical",
-      "abuse"
-    ]
-  },
-  {
-    "id": "osc-harar-jugel",
-    "name": "Jugel Hospital",
-    "kind": "one_stop_centre",
-    "region": "harar",
-    "phone": null,
-    "checked_online": "2026-12-05",
-    "verified_by_call": false,
-    "tags": [
-      "medical",
-      "abuse"
-    ]
-  },
-  {
-    "id": "osc-dessie-ref",
-    "name": "Dessie Referral Hospital",
-    "kind": "one_stop_centre",
-    "region": "dessie",
-    "phone": null,
-    "checked_online": "2026-12-05",
-    "verified_by_call": false,
-    "tags": [
-      "medical",
-      "abuse"
-    ]
-  },
-  {
-    "id": "osc-jigjiga-karamara",
-    "name": "Karamara General Hospital",
-    "kind": "one_stop_centre",
-    "region": "jigjiga",
-    "phone": null,
-    "checked_online": "2026-12-05",
-    "verified_by_call": false,
-    "tags": [
-      "medical",
-      "abuse"
-    ]
+    "verified_at": null,
+    "source": "https://amref.org/ethiopia/wp-content/uploads/sites/5/2025/11/Amref-Supported-One-Stop-Centers-to-Better-Serve-SGBV-Survivors.pdf",
+    "notes": "Amref-supported, opened 2019."
   }
 ]

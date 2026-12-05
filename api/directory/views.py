@@ -7,8 +7,12 @@ _DIR_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "directory.
 
 
 def _load():
-    with open(_DIR_PATH) as f:
+    with open(_DIR_PATH, encoding="utf-8") as f:
         return json.load(f)
+
+
+def _norm(value):
+    return (value or "").strip().lower().replace(" ", "_")
 
 
 class DirectoryView(APIView):
@@ -16,5 +20,6 @@ class DirectoryView(APIView):
         region = request.query_params.get("region")
         entries = _load()
         if region:
-            entries = [e for e in entries if e["region"] in ("national", region)]
+            target = _norm(region)
+            entries = [e for e in entries if _norm(e["region"]) in ("national", target)]
         return Response(entries)
