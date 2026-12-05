@@ -47,3 +47,12 @@ REST_FRAMEWORK = {
         "provider_auth": "20/min",
     }
 }
+
+# Per-provider keys — each scopes to its own receiver type.
+PROVIDER_KEY_CRISIS_CENTER = config("PROVIDER_KEY_CRISIS_CENTER", default="")
+PROVIDER_KEY_LEGAL_AID     = config("PROVIDER_KEY_LEGAL_AID",     default="")
+PROVIDER_KEY_HELPLINE      = config("PROVIDER_KEY_HELPLINE",       default="")
+PROVIDER_KEY_HEALTH_CLINIC = config("PROVIDER_KEY_HEALTH_CLINIC",  default="")
+
+# Master key — sees all reports from all receiver types.
+PROVIDER_DEMO_KEY = config("PROVIDER_DEMO_KEY", default="")

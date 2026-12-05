@@ -79,6 +79,7 @@ export default function App() {
             title={TRANSLATIONS[lang].titles[screen] ?? TRANSLATIONS[lang].titles.home}
             lang={lang}
             onLangChange={setLang}
+            onBack={screen !== 'home' ? () => setScreen('home') : undefined}
             onExit={exit}
           />
           {screen === 'home'      && <Home lang={lang} onNavigate={setScreen} />}

@@ -25,23 +25,36 @@ RECEIVER_LABELS = {
     "health_clinic": "Health Clinic",
 }
 
+MASTER_KEY_LABEL = "All providers"
+
 
 def _get_receiver_for_key(provided: str):
-    """Return the receiver name if the key matches, else None.
-    An empty configured key never grants access.
-    Reads from Django settings so override_settings works in tests."""
+    """Return the receiver name (or None for master) if the key matches.
+
+    Returns:
+        (receiver, label)  — receiver is None for master/all-access key
+        None               — key is invalid
+    """
     if not provided:
         return None
     from django.conf import settings as django_settings
+
+    # Check master key first (all-access).
+    master = getattr(django_settings, "PROVIDER_DEMO_KEY", None)
+    if master is None:
+        master = config("PROVIDER_DEMO_KEY", default="")
+    master = master.strip()
+    if master and hmac.compare_digest(provided, master):
+        return ("__all__", MASTER_KEY_LABEL)
+
+    # Check per-provider keys.
     for receiver, env_var in RECEIVER_ENV_KEYS.items():
-        # Try Django settings first (set by override_settings in tests),
-        # fall back to decouple config (reads .env in production).
         expected = getattr(django_settings, env_var, None)
         if expected is None:
             expected = config(env_var, default="")
         expected = expected.strip()
         if expected and hmac.compare_digest(provided, expected):
-            return receiver
+            return (receiver, RECEIVER_LABELS[receiver])
     return None
 
 
@@ -55,15 +68,16 @@ class ProviderKeyThrottle(AnonRateThrottle):
 
 
 def _auth(request):
-    """Return (receiver, None) on success or (None, 403 Response) on failure."""
+    """Return (receiver, label, None) on success or (None, None, 403 Response)."""
     provided = (request.headers.get("X-Provider-Key") or "").strip()
-    receiver = _get_receiver_for_key(provided)
-    if receiver is None:
-        return None, Response(
+    result = _get_receiver_for_key(provided)
+    if result is None:
+        return None, None, Response(
             {"detail": "Invalid or missing provider key."},
             status=status.HTTP_403_FORBIDDEN,
         )
-    return receiver, None
+    receiver, label = result
+    return receiver, label, None
 
 
 class ReportCreateView(APIView):
@@ -106,24 +120,21 @@ class ProviderMeView(APIView):
     throttle_classes = [ProviderKeyThrottle]
 
     def get(self, request):
-        receiver, err = _auth(request)
+        receiver, label, err = _auth(request)
         if err:
             return err
-        return Response({
-            "receiver": receiver,
-            "label": RECEIVER_LABELS[receiver],
-        })
+        return Response({"receiver": receiver, "label": label})
 
 
 class ProviderReportListView(APIView):
     throttle_classes = [ProviderKeyThrottle]
 
     def get(self, request):
-        receiver, err = _auth(request)
+        receiver, label, err = _auth(request)
         if err:
             return err
 
-        qs = Report.objects.filter(receiver=receiver)
+        qs = Report.objects.all() if receiver == "__all__" else Report.objects.filter(receiver=receiver)
         status_filter = request.query_params.get("status")
         if status_filter:
             qs = qs.filter(status=status_filter)
@@ -138,12 +149,16 @@ class ProviderReportDetailView(APIView):
     throttle_classes = [ProviderKeyThrottle]
 
     def patch(self, request, case_code):
-        receiver, err = _auth(request)
+        receiver, label, err = _auth(request)
         if err:
             return err
 
         try:
-            report = Report.objects.get(case_code=case_code, receiver=receiver)
+            report = (
+                Report.objects.get(case_code=case_code)
+                if receiver == "__all__"
+                else Report.objects.get(case_code=case_code, receiver=receiver)
+            )
         except Report.DoesNotExist:
             return Response(
                 {"detail": "Report not found."},

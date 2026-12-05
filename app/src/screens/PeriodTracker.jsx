@@ -197,7 +197,7 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
               </svg>
               Hydration
             </span>
-          <span className="pt-hydration-total">{waterToday} / {WATER_GOAL} ml</span>
+            <span className="pt-hydration-total">{waterToday} / {WATER_GOAL} ml</span>
           </div>
           <div className="pt-wbar" role="progressbar" aria-valuenow={waterToday} aria-valuemin={0} aria-valuemax={WATER_GOAL}>
             <div className="pt-wbar-fill" style={{width:`${waterPct}%`}} />
