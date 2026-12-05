@@ -1,0 +1,164 @@
+[
+  {
+    "id": "legal-free",
+    "keywords_am": [
+      "ህግ",
+      "ጠበቃ",
+      "ፍርድ",
+      "ነፃ የህግ",
+      "ፖሊስ",
+      "ክስ",
+      "ፍቺ",
+      "መብት",
+      "ewla"
+    ],
+    "keywords_en": [
+      "legal",
+      "lawyer",
+      "law",
+      "court",
+      "rights",
+      "divorce",
+      "sue",
+      "ewla",
+      "free legal",
+      "custody"
+    ],
+    "answer_am": "ነፃ የህግ ምክር እና ድጋፍ ከኢትዮጵያ የህግ ባለሙያ ሴቶች ማህበር (EWLA) በ7711 በመደወል ማግኘት ይችላሉ። ማንነትዎን ሳይገልጹ መጠየቅ ይችላሉ።",
+    "answer_en": "You can get free legal advice and support from the Ethiopian Women Lawyers Association (EWLA) by calling 7711. You can ask questions without sharing your name."
+  },
+  {
+    "id": "medical-72h",
+    "keywords_am": [
+      "ህክምና",
+      "ሆስፒታል",
+      "መድሃኒት",
+      "72",
+      "ሰዓት",
+      "ወሲባዊ",
+      "አስገድዶ",
+      "መደፈር",
+      "ጤና",
+      "ክሊኒክ"
+    ],
+    "keywords_en": [
+      "medical",
+      "doctor",
+      "hospital",
+      "clinic",
+      "medicine",
+      "72",
+      "hours",
+      "pep",
+      "rape",
+      "sexual",
+      "assault",
+      "health",
+      "contraception"
+    ],
+    "answer_am": "ወሲባዊ ጥቃት ከደረሰብዎ በ72 ሰዓታት ውስጥ የህክምና እርዳታ ማግኘት (እንደ ኤችአይቪ መከላከያ PEP እና የእርግዝና መከላከያ) በጣም ውጤታማ ነው። ከ72 ሰዓታት በኋላም ቢሆን ህክምና ይገኛል። ለጤና ድጋፍ 8044 (MSI Ethiopia) ይደውሉ ወይም በአቅራቢያዎ የሚገኝ አንድ ማዕከል (One Stop Centre) ይጎብኙ።",
+    "answer_en": "If you experienced sexual violence, seeking medical care within 72 hours is most effective for medicines like HIV PEP and emergency contraception, and care is still available after 72 hours. Call 8044 (MSI Ethiopia) or visit a One Stop Centre at a public hospital."
+  },
+  {
+    "id": "psychosocial-support",
+    "keywords_am": [
+      "ምክር",
+      "ስነ-ልቦና",
+      "ስነልቦና",
+      "ጭንቀት",
+      "ፍርሃት",
+      "ሀዘን",
+      "ማውራት",
+      "ድጋፍ",
+      "ብቸኝነት"
+    ],
+    "keywords_en": [
+      "counseling",
+      "counselling",
+      "psychosocial",
+      "mental",
+      "trauma",
+      "scared",
+      "afraid",
+      "stress",
+      "talk",
+      "emotional",
+      "support"
+    ],
+    "answer_am": "ብቻዎን አይደሉም። የስነ-ልቦና እና የምክር ድጋፍ ለማግኘት በ8044 (MSI Ethiopia) መደወል ወይም በአቅራቢያዎ ወደሚገኝ አንድ ማዕከል (One Stop Centre) መሄድ ይችላሉ።",
+    "answer_en": "You are not alone. For confidential counseling and psychosocial support, you can call 8044 (MSI Ethiopia) or visit a One Stop Centre."
+  },
+  {
+    "id": "anonymous-report",
+    "keywords_am": [
+      "ማንነት",
+      "ስም",
+      "ሚስጥር",
+      "ደህንነት",
+      "ኮድ",
+      "ሪፖርት",
+      "ማንም",
+      "ያውቃል"
+    ],
+    "keywords_en": [
+      "anonymous",
+      "name",
+      "privacy",
+      "private",
+      "secret",
+      "case code",
+      "report",
+      "identity",
+      "who sees",
+      "stored"
+    ],
+    "answer_am": "ሪፖርትዎ በነባሪ ስም-አልባ (anonymous) ነው። የመገኛ መረጃዎን ካልሰጡ በስተቀር ማንነትዎ አይቀመጥም። ሪፖርት ከላኩ በኋላ በሚስጥር ኮድ (BE-XXX-XXX) ሁኔታውን ማየት ይችላሉ፤ Exit ሲጫኑ ወደ ካልኩሌተር ይመለሳል።",
+    "answer_en": "Your report is anonymous by default. Your contact details are never stored unless you choose to share them. After sending, you get a private case code (BE-XXX-XXX) to check status, and pressing Exit returns to the calculator."
+  },
+  {
+    "id": "shelter-safety",
+    "keywords_am": [
+      "መጠለያ",
+      "ቤት",
+      "መውጣት",
+      "አንድ ማዕከል",
+      "መሸሸጊያ",
+      "ቦታ"
+    ],
+    "keywords_en": [
+      "shelter",
+      "safe place",
+      "stay",
+      "leave home",
+      "one stop",
+      "centre",
+      "center",
+      "housing"
+    ],
+    "answer_am": "ደህንነቱ የተጠበቀ ቦታ ወይም የአንድ ማዕከል (One Stop Centre) አገልግሎት ለማግኘት በDirectory ውስጥ ያሉትን ሆስፒታሎች ማየት ወይም ወደ 7711 እና 8044 ደውለው በአቅራቢያዎ ያለውን አገልግሎት መጠየቅ ይችላሉ።",
+    "answer_en": "To find a safe place or One Stop Centre near you, check the Directory screen or call 7711 or 8044 to ask for the nearest centre."
+  },
+  {
+    "id": "child-protection",
+    "keywords_am": [
+      "ልጅ",
+      "ህፃን",
+      "ከ18",
+      "ወጣት",
+      "ተማሪ",
+      "ትምህርት ቤት"
+    ],
+    "keywords_en": [
+      "child",
+      "under 18",
+      "minor",
+      "teen",
+      "young",
+      "student",
+      "school",
+      "girl"
+    ],
+    "answer_am": "ዕድሜዎ ከ18 ዓመት በታች ከሆነ የህፃናት ጥበቃ አገልግሎት እና አስቸኳይ እርዳታ ለማግኘት ወደ 991 መደወል ይችላሉ። እንዲሁም የምክር እና የህክምና ድጋፍ በ8044 ይገኛል።",
+    "answer_en": "If you are under 18, child-protection support and emergency help are available by calling 991. You can also call 8044 for health and counseling support."
+  }
+]

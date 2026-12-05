@@ -331,6 +331,7 @@ textarea:focus {
 .tile-report    { border-left-color: var(--teal); }
 .tile-status    { border-left-color: var(--amber); }
 .tile-directory { border-left-color: #9db0a9; }
+.tile-ask       { border-left-color: #3c6e71; }
 .tile-icon  { font-size: 22px; margin-bottom: 4px; }
 .tile-label { font-size: 16px; font-weight: 700; }
 .tile-sub   { font-size: 13px; color: var(--mut); margin-top: 2px; }

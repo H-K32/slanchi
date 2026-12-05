@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "reports",
     "directory",
     "suggestions",
+    "assistant",
 ]
 
 MIDDLEWARE = [

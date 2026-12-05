@@ -29,6 +29,17 @@ export default function ReportFlow({ onSuccess }) {
     setForm(f => ({ ...f, [field]: value }));
   }
 
+  function applyDraft(draft) {
+    setForm(f => ({
+      ...f,
+      types: draft.types?.length ? draft.types : f.types,
+      needs: draft.needs?.length ? draft.needs : f.needs,
+      when: draft.when ?? f.when,
+      where: draft.where ?? f.where,
+      details: draft.details ?? f.details,
+    }));
+  }
+
   function next() { setStep(s => s + 1); }
   function back() { setStep(s => s - 1); }
 
@@ -38,7 +49,14 @@ export default function ReportFlow({ onSuccess }) {
     <DangerStep inDanger={inDanger} onChange={setInDanger} onNext={next} />
   );
   if (current === 'types') return (
-    <TypesStep types={form.types} details={form.details} onChange={change} onNext={next} onBack={back} />
+    <TypesStep
+      types={form.types}
+      details={form.details}
+      onChange={change}
+      onApplyDraft={applyDraft}
+      onNext={next}
+      onBack={back}
+    />
   );
   if (current === 'needs') return (
     <NeedsStep needs={form.needs} onChange={change} onNext={next} onBack={back} />

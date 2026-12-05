@@ -5,6 +5,9 @@ import App from '../App.jsx';
 import SendStep from '../screens/report/SendStep.jsx';
 import SuggestionsStep from '../screens/report/SuggestionsStep.jsx';
 import CheckStatus from '../screens/CheckStatus.jsx';
+import Ask from '../screens/Ask.jsx';
+import ProviderDashboard from '../screens/ProviderDashboard.jsx';
+import TypesStep from '../screens/report/TypesStep.jsx';
 
 const BASE_FORM = {
   types: ['physical'], needs: ['legal'], when: '', where: '',
@@ -217,5 +220,170 @@ describe('Storage safety', () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     render(<App />);
     expect(setItem).not.toHaveBeenCalled();
+  });
+});
+
+// ── Ask in Amharic ────────────────────────────────────────────────────────────
+
+describe('Ask screen', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('shows danger hotlines first and vetted answer on match', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        matched: true,
+        card_id: 'legal-free',
+        answer: 'Call 7711 for free legal help.',
+        danger: true,
+        hotlines: [
+          { id: 'hotline-police', name: 'Police Emergency', phone: '991' },
+          { id: 'hotline-redcross', name: 'Ethiopian Red Cross Ambulance', phone: '907' },
+        ],
+      }),
+    });
+
+    render(<Ask />);
+    await userEvent.type(screen.getByLabelText('Question'), 'አሁን ይገድለኛል ጠበቃ እፈልጋለሁ');
+    await userEvent.click(screen.getByRole('button', { name: 'ጠይቅ' }));
+
+    await waitFor(() => expect(screen.getByRole('region', { name: /emergency hotlines/i })).toBeInTheDocument());
+    expect(screen.getByText(/991/)).toBeInTheDocument();
+    expect(screen.getByText(/Call 7711 for free legal help\./)).toBeInTheDocument();
+  });
+
+  it('shows error banner and keeps typed question on failure', async () => {
+    global.fetch = vi.fn().mockRejectedValue(new Error('network down'));
+
+    render(<Ask />);
+    await userEvent.type(screen.getByLabelText('Question'), 'ነፃ የህግ ድጋፍ');
+    await userEvent.click(screen.getByRole('button', { name: 'ጠይቅ' }));
+
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+    expect(screen.getByLabelText('Question')).toHaveValue('ነፃ የህግ ድጋፍ');
+  });
+});
+
+// ── Provider Dashboard ────────────────────────────────────────────────────────
+
+describe('ProviderDashboard', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('loads reports with valid key and saves a reply', async () => {
+    global.fetch = vi.fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ([{
+          case_code: 'BE-7KQ-2XP',
+          types: ['physical'],
+          needs: ['legal'],
+          when: 'last night',
+          where: null,
+          details: 'Needs legal aid',
+          region: 'addis_ababa',
+          under_18: false,
+          receiver: 'legal_aid',
+          created_at: '2026-12-05T08:00:00Z',
+          status: 'received',
+          reply: null,
+          has_evidence: false,
+          contact: null,
+        }]),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          case_code: 'BE-7KQ-2XP',
+          types: ['physical'],
+          needs: ['legal'],
+          when: 'last night',
+          where: null,
+          details: 'Needs legal aid',
+          region: 'addis_ababa',
+          under_18: false,
+          receiver: 'legal_aid',
+          created_at: '2026-12-05T08:00:00Z',
+          status: 'replied',
+          reply: 'Please call 7711.',
+          has_evidence: false,
+          contact: null,
+        }),
+      });
+
+    render(<ProviderDashboard />);
+    await userEvent.type(screen.getByLabelText('Provider key'), 'change-me');
+    await userEvent.click(screen.getByRole('button', { name: /open dashboard/i }));
+
+    await waitFor(() => expect(screen.getByText('BE-7KQ-2XP')).toBeInTheDocument());
+    expect(screen.getByText(/Contact: Anonymous/)).toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText('Update status'), 'replied');
+    await userEvent.type(screen.getByLabelText('Reply for survivor'), 'Please call 7711.');
+    await userEvent.click(screen.getByRole('button', { name: /save update/i }));
+
+    await waitFor(() => expect(screen.getByText('Saved.')).toBeInTheDocument());
+  });
+
+  it('shows 401 error on invalid provider key', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({ detail: 'Invalid or missing provider key.' }),
+    });
+
+    render(<ProviderDashboard />);
+    await userEvent.type(screen.getByLabelText('Provider key'), 'wrong');
+    await userEvent.click(screen.getByRole('button', { name: /open dashboard/i }));
+
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/invalid provider key/i));
+  });
+});
+
+// ── AI Report Draft ───────────────────────────────────────────────────────────
+
+describe('TypesStep AI draft', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('applies drafted fields and lists missing fields', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        transcript: 'He hit me last night',
+        draft: {
+          types: ['physical'],
+          when: 'last night',
+          where: null,
+          needs: [],
+          details: 'He hit me last night',
+        },
+        missing: ['where', 'needs'],
+      }),
+    });
+
+    const onApplyDraft = vi.fn();
+    render(
+      <TypesStep
+        types={[]}
+        details=""
+        onChange={() => {}}
+        onApplyDraft={onApplyDraft}
+        onNext={() => {}}
+        onBack={() => {}}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /draft with ai/i }));
+    await userEvent.type(screen.getByLabelText('AI draft text'), 'He hit me last night');
+    await userEvent.click(screen.getByRole('button', { name: /draft report/i }));
+
+    await waitFor(() => expect(onApplyDraft).toHaveBeenCalledWith(expect.objectContaining({
+      types: ['physical'],
+      when: 'last night',
+    })));
+    expect(screen.getByText(/Still missing: where, needs\./)).toBeInTheDocument();
   });
 });

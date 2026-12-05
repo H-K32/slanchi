@@ -5,6 +5,8 @@ import ReportFlow from './screens/ReportFlow.jsx';
 import CaseCode from './screens/CaseCode.jsx';
 import CheckStatus from './screens/CheckStatus.jsx';
 import Directory from './screens/Directory.jsx';
+import Ask from './screens/Ask.jsx';
+import ProviderDashboard from './screens/ProviderDashboard.jsx';
 import TopBar from './components/TopBar.jsx';
 import './styles.css';
 
@@ -15,13 +17,29 @@ const TITLES = {
   casecode:  'Report sent',
   status:    'Check status',
   directory: 'Directory',
+  ask:       'Ask',
 };
 
 export default function App() {
+  const isProviderRoute =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/provider' || window.location.hash === '#provider');
+
   const [screen, setScreen] = useState('calculator');
   const [caseCode, setCaseCode] = useState(null);
   const [openCode, setOpenCode] = useState('');
   const [sessionKey, setSessionKey] = useState(0);
+
+  if (isProviderRoute) {
+    return (
+      <div>
+        <div className="topbar">
+          <span className="topbar-title">Provider Dashboard</span>
+        </div>
+        <ProviderDashboard />
+      </div>
+    );
+  }
 
   function exit() {
     setCaseCode(null);
@@ -50,6 +68,7 @@ export default function App() {
           {screen === 'casecode'  && <CaseCode code={caseCode} onDone={() => setScreen('home')} />}
           {screen === 'status'    && <CheckStatus />}
           {screen === 'directory' && <Directory />}
+          {screen === 'ask'       && <Ask />}
         </>
       )}
     </div>

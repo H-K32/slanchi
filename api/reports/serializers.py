@@ -72,3 +72,43 @@ class ReportCreateSerializer(serializers.ModelSerializer):
             validated_data["contact"] = None
         validated_data["case_code"] = generate_case_code()
         return super().create(validated_data)
+
+
+class ProviderReportSerializer(serializers.ModelSerializer):
+    has_evidence = serializers.SerializerMethodField()
+    contact = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Report
+        fields = [
+            "case_code",
+            "types",
+            "needs",
+            "when",
+            "where",
+            "details",
+            "region",
+            "under_18",
+            "receiver",
+            "created_at",
+            "status",
+            "reply",
+            "has_evidence",
+            "contact",
+        ]
+
+    def get_has_evidence(self, obj):
+        return bool(obj.evidence_ids)
+
+    def get_contact(self, obj):
+        return None if obj.anonymous else obj.contact
+
+
+class ProviderReportUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Report
+        fields = ["status", "reply"]
+        extra_kwargs = {
+            "status": {"required": False},
+            "reply": {"required": False, "allow_null": True, "allow_blank": True},
+        }

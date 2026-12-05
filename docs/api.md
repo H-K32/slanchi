@@ -248,16 +248,74 @@ Unknown codes use the same response shape.
 
 ---
 
-## Endpoints not yet built
+### POST /api/ai/ask/
 
-These are defined in `docs/api-contract.md` but have no code yet.
+Match a survivor question (Amharic or English) against vetted Q&A cards and detect danger words.
+Stateless — saves nothing, never logs question text, and sets `Cache-Control: no-store`.
 
-| Endpoint | Description |
-|---|---|
-| `GET /api/provider/reports/` | Provider lists all reports (requires `X-Provider-Key` header) |
-| `PATCH /api/provider/reports/{case_code}/` | Provider updates status and adds a reply |
-| `POST /api/ai/draft/` | AI drafts a structured report from free text or audio |
-| `POST /api/ai/ask/` | AI answers a question from vetted cards |
+**URL:** `http://localhost:8000/api/ai/ask/`
+**Method:** `POST`
+
+#### Request body
+
+| Field | Type | Required | Default | Allowed values / notes |
+|---|---|---|---|---|
+| `question` | string | yes | — | Non-blank text, max 1000 characters |
+| `lang` | string | no | `"am"` | `"am"` or `"en"` |
+
+#### Response — 200 OK
+
+```json
+{
+  "matched": true,
+  "card_id": "legal-free",
+  "answer": "ነፃ የህግ ምክር እና ድጋፍ...",
+  "danger": false,
+  "hotlines": []
+}
+```
+
+- When danger words are detected, `danger` is `true` and `hotlines` starts with `991` (Police Emergency) and `907` (Ethiopian Red Cross Ambulance).
+- When no vetted card matches, `matched` is `false`, `card_id` and `answer` are `null`, and `hotlines` includes `7711` and `8044` (after emergency hotlines if `danger` is `true`).
+
+---
+
+### GET /api/provider/reports/
+
+List all reports for the demo provider dashboard (newest first). Requires `X-Provider-Key` header matching `PROVIDER_DEMO_KEY`. Sets `Cache-Control: no-store`.
+
+Optional query parameter: `?status=received|in_review|replied`.
+
+Each item returns:
+`case_code`, `types`, `needs`, `when`, `where`, `details`, `region`, `under_18`, `receiver`, `created_at`, `status`, `reply`, `has_evidence`, `contact` (`null` when `anonymous` is `true`).
+
+---
+
+### PATCH /api/provider/reports/{case_code}/
+
+Update a report's `status` (`received`, `in_review`, `replied`) and/or `reply`. Requires `X-Provider-Key` header. Sets `Cache-Control: no-store`.
+
+---
+
+### POST /api/ai/draft/
+
+Extract a structured report draft from `{ "text": "..." }` or multipart `audio` (transcribed via Hasab AI when `HASAB_API_KEY` is configured). Stateless — saves nothing, never logs text or audio, and sets `Cache-Control: no-store`.
+
+#### Response — 200 OK
+
+```json
+{
+  "transcript": "...",
+  "draft": {
+    "types": ["physical"],
+    "when": "last night",
+    "where": null,
+    "needs": ["legal"],
+    "details": "..."
+  },
+  "missing": ["where"]
+}
+```
 
 ---
 

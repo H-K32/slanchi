@@ -19,6 +19,11 @@ export default function Home({ onNavigate }) {
         <span className="tile-label">Directory</span>
         <span className="tile-sub">Hotlines and services</span>
       </button>
+      <button className="home-tile tile-ask" onClick={() => onNavigate('ask')}>
+        <span className="tile-icon">💬</span>
+        <span className="tile-label">Ask</span>
+        <span className="tile-sub">Questions in Amharic or English</span>
+      </button>
     </div>
   );
 }
