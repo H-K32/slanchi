@@ -1,6 +1,11 @@
-export default function TopBar({ title, lang = 'en', onLangChange, onExit }) {
+export default function TopBar({ title, lang = 'en', onLangChange, onBack, onExit }) {
   return (
     <div className="topbar">
+      {onBack && (
+        <button className="btn-back" onClick={onBack} aria-label="Back to Safe Space">
+          ‹ {lang === 'am' ? 'ተመለስ' : 'Back'}
+        </button>
+      )}
       <span className="topbar-title">{title}</span>
       {onLangChange && (
         <div className="lang-switch" role="group" aria-label="Language">

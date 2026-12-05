@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { verifyCode } from '../unlockCode.js';
 
 // ── Disguise: fully working period tracker ─────────────────────────────────
 // Same props contract as the old Calculator (openCode / onOpenCodeChange /
@@ -95,7 +94,8 @@ function CycleRing({ day, total }) {
 
 // ── Component ────────────────────────────────────────────────────────────────
 
-export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) {
+export default function PeriodTracker({ openCode, hasCode, onOpenCodeChange, onTryUnlock, onUnlock }) {
+  const codeConfigured = hasCode ?? Boolean(openCode);
   const now      = new Date();
   const todayIso = ymd(now);
 
@@ -134,9 +134,24 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
   }
 
   async function commitWater(raw) {
-    const digits = String(raw).replace(/\D/g,'');
+    const digits = String(raw).replace(/\D/g, '');
     if (!digits) return;
-    if (openCode && await verifyCode(digits, openCode)) { setAmount(''); onUnlock(); return; }
+    if (onTryUnlock && codeConfigured) {
+      const res = await onTryUnlock(digits);
+      if (res.ok) {
+        setAmount('');
+        return;
+      }
+      if (res.lockedSeconds > 0) {
+        setWaterNote(`Too many attempts. Try again in ${res.lockedSeconds}s.`);
+        setAmount('');
+        return;
+      }
+    } else if (openCode && digits === openCode) {
+      setAmount('');
+      onUnlock();
+      return;
+    }
     const ml = Number(digits);
     if (!Number.isFinite(ml) || ml < 1 || ml > 99999) {
       setWaterNote('Enter an amount between 1 and 99 999 ml.');
@@ -152,12 +167,12 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
     setAmount('');
   }
 
-  function saveUnlockCode(e) {
+  async function saveUnlockCode(e) {
     e.preventDefault();
     setSetupError('');
     if (!/^\d{4,8}$/.test(newCode))  { setSetupError('Choose a code with 4 to 8 digits.'); return; }
     if (newCode !== confirmCode)     { setSetupError('The codes do not match. Please try again.'); return; }
-    onOpenCodeChange(newCode);
+    await onOpenCodeChange(newCode);
     setNewCode(''); setConfirmCode(''); setShowSetup(false);
   }
 
@@ -183,7 +198,7 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
             <rect x="1" y="6" width="12" height="9" rx="2" stroke="currentColor" strokeWidth="1.4"/>
             <path d="M4 6V4a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
           </svg>
-          {openCode ? 'Change unlock code' : 'Set unlock code'}
+          {codeConfigured ? 'Change unlock code' : 'Set unlock code'}
         </button>
       </header>
 
@@ -198,7 +213,7 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
               </svg>
               Hydration
             </span>
-          <span className="pt-hydration-total">{waterToday} / {WATER_GOAL} ml</span>
+            <span className="pt-hydration-total">{waterToday} / {WATER_GOAL} ml</span>
           </div>
           <div className="pt-wbar" role="progressbar" aria-valuenow={waterToday} aria-valuemin={0} aria-valuemax={WATER_GOAL}>
             <div className="pt-wbar-fill" style={{width:`${waterPct}%`}} />
@@ -337,7 +352,7 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
 
         {/* Bottom hint */}
         <p className="pt-hint">
-          {openCode
+          {codeConfigured
             ? 'Enter your code as your water amount and tap Add to open your private notes.'
             : 'Set an unlock code to keep your private notes close.'}
         </p>
@@ -348,7 +363,7 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
       {showSetup && (
         <div className="pt-backdrop">
           <form className="pt-setup-card" onSubmit={saveUnlockCode}>
-            <h1>{openCode ? 'Change your unlock code' : 'Set your unlock code'}</h1>
+            <h1>{codeConfigured ? 'Change your unlock code' : 'Set your unlock code'}</h1>
             <p>Choose 4–8 digits. To open your private space, log this number as your water amount and tap Add.</p>
             <label>
               New code

@@ -87,6 +87,20 @@ export default function TypesStep({ lang = 'en', types, details, onChange, onApp
               <ErrorBanner message={draftError} />
             </div>
 
+            {draftInfo?.danger && (
+              <div className="danger-banner" role="region" aria-label="Draft emergency hotlines" style={{ marginTop: 8 }}>
+                <strong>
+                  {lang === 'am'
+                    ? 'አደጋ ውስጥ ከሆኑ እባክዎ አሁኑኑ ይደውሉ፡'
+                    : 'If you are in immediate danger, please call now:'}
+                </strong>
+                <div className="call-row">
+                  <a href="tel:991" className="btn-call">Call 991 — Police</a>
+                  <a href="tel:907" className="btn-call">Call 907 — Ambulance</a>
+                </div>
+              </div>
+            )}
+
             {draftInfo && (
               <div className="demo-banner" style={{ marginTop: 8 }}>
                 {t.aiApplied}

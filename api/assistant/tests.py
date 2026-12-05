@@ -1,6 +1,8 @@
+import json
+from io import BytesIO
 from unittest.mock import patch
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 
@@ -149,3 +151,91 @@ class DraftEndpointTests(TestCase):
         with patch.dict("os.environ", {"HASAB_API_KEY": ""}, clear=False):
             res = self.client.post("/api/ai/draft/", {"audio": audio}, format="multipart")
         self.assertEqual(res.status_code, 503)
+
+    def test_draft_detects_danger_and_returns_hotlines_without_llm(self):
+        with patch.dict("os.environ", {"LLM_API_KEY": ""}, clear=False):
+            res = self.client.post(
+                "/api/ai/draft/",
+                {"text": "He has a knife and said he will kill me right now"},
+                format="json",
+            )
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertTrue(data["danger"])
+        phones = [h["phone"] for h in data["hotlines"]]
+        self.assertEqual(phones, ["991", "907"])
+
+    def test_draft_detects_amharic_danger_without_llm(self):
+        with patch.dict("os.environ", {"LLM_API_KEY": ""}, clear=False):
+            res = self.client.post(
+                "/api/ai/draft/",
+                {"text": "አሁን ይገድለኛል ድረሱልኝ"},
+                format="json",
+            )
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertTrue(data["danger"])
+        self.assertEqual([h["phone"] for h in data["hotlines"]], ["991", "907"])
+
+    def test_no_external_call_when_llm_key_unset(self):
+        with patch.dict("os.environ", {"LLM_API_KEY": ""}, clear=False):
+            with patch("urllib.request.urlopen") as mock_open:
+                self.client.post("/api/ai/ask/", {"question": "random unmatched question"}, format="json")
+                self.client.post("/api/ai/draft/", {"text": "He hit me last night"}, format="json")
+        mock_open.assert_not_called()
+
+    def test_redaction_before_external_llm_calls(self):
+        captured = []
+
+        def fake_urlopen(req, timeout=5):
+            captured.append(json.loads(req.data.decode("utf-8")))
+            resp = BytesIO(json.dumps({
+                "choices": [{"message": {"content": "legal-free"}}]
+            }).encode("utf-8"))
+            resp.__enter__ = lambda s: s
+            resp.__exit__ = lambda s, *args: None
+            return resp
+
+        with patch.dict("os.environ", {"LLM_API_KEY": "test-key"}, clear=False):
+            with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+                self.client.post(
+                    "/api/ai/ask/",
+                    {"question": "Contact me at +251911223344 or sara@example.com id 1234567"},
+                    format="json",
+                )
+                self.client.post(
+                    "/api/ai/draft/",
+                    {"text": "Call 0911223344 or email abebe@test.org ref 9876543"},
+                    format="json",
+                )
+
+        self.assertEqual(len(captured), 2)
+        for body in captured:
+            prompt = body["messages"][0]["content"]
+            self.assertNotIn("911223344", prompt)
+            self.assertNotIn("sara@example.com", prompt)
+            self.assertNotIn("abebe@test.org", prompt)
+            self.assertNotIn("1234567", prompt)
+            self.assertNotIn("9876543", prompt)
+            self.assertIn("[PHONE]", prompt)
+            self.assertIn("[EMAIL]", prompt)
+
+
+class SecurityHeaderTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    @override_settings(DEBUG=False)
+    def test_csp_header_present_in_production(self):
+        res = self.client.get("/api/directory/")
+        self.assertEqual(res.status_code, 200)
+        csp = res["Content-Security-Policy"]
+        self.assertIn("default-src 'self'", csp)
+        self.assertIn("frame-ancestors 'none'", csp)
+        self.assertIn("base-uri 'none'", csp)
+
+    @override_settings(DEBUG=True)
+    def test_csp_header_omitted_in_dev(self):
+        res = self.client.get("/api/directory/")
+        self.assertEqual(res.status_code, 200)
+        self.assertNotIn("Content-Security-Policy", res)

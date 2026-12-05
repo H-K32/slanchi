@@ -33,6 +33,18 @@ body {
   z-index: 10;
 }
 .topbar-title { flex: 1; font-size: 15px; font-weight: 600; }
+.btn-back {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 5px 11px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 .lang-switch {
   display: inline-flex;
   background: rgba(255, 255, 255, 0.14);
