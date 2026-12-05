@@ -242,6 +242,15 @@ textarea:focus {
   font-size: 13px;
   color: #6b4b00;
 }
+.synthetic-tag {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 7px;
+  margin-bottom: 8px;
+}
 .call-row { display: flex; gap: 10px; margin: 10px 0 6px; flex-wrap: wrap; }
 .btn-call {
   background: var(--red);
@@ -334,6 +343,14 @@ textarea:focus {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+.dir-bundled-note {
+  font-size: 12px;
+  color: var(--mut);
+  background: #fff7e0;
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 8px 12px;
 }
 .dir-layout {
   display: grid;
@@ -501,6 +518,30 @@ textarea:focus {
   color: var(--teal);
   text-decoration: none;
   margin-top: 2px;
+}
+
+/* ── Home emergency call ── */
+.home-emergency {
+  display: block;
+  background: var(--red);
+  color: #fff;
+  border-radius: 9px;
+  padding: 14px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  width: 100%;
+}
+.home-emergency:hover,
+.home-emergency:focus {
+  opacity: .9;
+}
+.home-emergency-note {
+  font-size: 12px;
+  color: var(--mut);
+  text-align: center;
+  margin-top: -4px;
 }
 
 /* ── Home tiles ── */

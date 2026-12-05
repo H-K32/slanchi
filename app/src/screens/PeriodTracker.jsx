@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { verifyCode } from '../unlockCode.js';
 
 // ── Disguise: fully working period tracker ─────────────────────────────────
 // Same props contract as the old Calculator (openCode / onOpenCodeChange /
@@ -132,10 +133,10 @@ export default function PeriodTracker({ openCode, onOpenCodeChange, onUnlock }) 
     });
   }
 
-  function commitWater(raw) {
+  async function commitWater(raw) {
     const digits = String(raw).replace(/\D/g,'');
     if (!digits) return;
-    if (openCode && digits === openCode) { setAmount(''); onUnlock(); return; }
+    if (openCode && await verifyCode(digits, openCode)) { setAmount(''); onUnlock(); return; }
     const ml = Number(digits);
     if (!Number.isFinite(ml) || ml < 1 || ml > 99999) {
       setWaterNote('Enter an amount between 1 and 99 999 ml.');

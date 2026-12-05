@@ -56,8 +56,8 @@
       "health",
       "contraception"
     ],
-    "answer_am": "ወሲባዊ ጥቃት ከደረሰብዎ በ72 ሰዓታት ውስጥ የህክምና እርዳታ ማግኘት (እንደ ኤችአይቪ መከላከያ PEP እና የእርግዝና መከላከያ) በጣም ውጤታማ ነው። ከ72 ሰዓታት በኋላም ቢሆን ህክምና ይገኛል። ለጤና ድጋፍ 8044 (MSI Ethiopia) ይደውሉ ወይም በአቅራቢያዎ የሚገኝ አንድ ማዕከል (One Stop Centre) ይጎብኙ።",
-    "answer_en": "If you experienced sexual violence, seeking medical care within 72 hours is most effective for medicines like HIV PEP and emergency contraception, and care is still available after 72 hours. Call 8044 (MSI Ethiopia) or visit a One Stop Centre at a public hospital."
+    "answer_am": "ወሲባዊ ጥቃት ከደረሰብዎ በ72 ሰዓታት ውስጥ የህክምና እርዳታ ማግኘት (እንደ ኤችአይቪ መከላከያ PEP እና የእርግዝና መከላከያ) በጣም ውጤታማ ነው። ከ72 ሰዓታት በኋላም ቢሆን ህክምና ይገኛል። በአቅራቢያዎ የሚገኝ አንድ ማዕከል (One Stop Centre) ወይም ሆስፒታል ይጎብኙ።",
+    "answer_en": "If you experienced sexual violence, seeking medical care within 72 hours is most effective for medicines like HIV PEP and emergency contraception, and care is still available after 72 hours. Visit a One Stop Centre or public hospital near you."
   },
   {
     "id": "psychosocial-support",
@@ -85,8 +85,8 @@
       "emotional",
       "support"
     ],
-    "answer_am": "ብቻዎን አይደሉም። የስነ-ልቦና እና የምክር ድጋፍ ለማግኘት በ8044 (MSI Ethiopia) መደወል ወይም በአቅራቢያዎ ወደሚገኝ አንድ ማዕከል (One Stop Centre) መሄድ ይችላሉ።",
-    "answer_en": "You are not alone. For confidential counseling and psychosocial support, you can call 8044 (MSI Ethiopia) or visit a One Stop Centre."
+    "answer_am": "ብቻዎን አይደሉም። የስነ-ልቦና እና የምክር ድጋፍ ለማግኘት በአቅራቢያዎ ወደሚገኝ አንድ ማዕከል (One Stop Centre) መሄድ ወይም ወደ 7711 (EWLA) ደውለው ለሚቀጥለው ደረጃ ማስተዳደሪያ ሊጠይቁ ይችላሉ።",
+    "answer_en": "You are not alone. For confidential counseling and psychosocial support, visit a One Stop Centre or call 7711 (EWLA) to ask about referrals near you."
   },
   {
     "id": "anonymous-report",
@@ -135,8 +135,8 @@
       "center",
       "housing"
     ],
-    "answer_am": "ደህንነቱ የተጠበቀ ቦታ ወይም የአንድ ማዕከል (One Stop Centre) አገልግሎት ለማግኘት በDirectory ውስጥ ያሉትን ሆስፒታሎች ማየት ወይም ወደ 7711 እና 8044 ደውለው በአቅራቢያዎ ያለውን አገልግሎት መጠየቅ ይችላሉ።",
-    "answer_en": "To find a safe place or One Stop Centre near you, check the Directory screen or call 7711 or 8044 to ask for the nearest centre."
+    "answer_am": "ደህንነቱ የተጠበቀ ቦታ ወይም የአንድ ማዕከል (One Stop Centre) አገልግሎት ለማግኘት በDirectory ውስጥ ያሉትን ሆስፒታሎች ማየት ወይም ወደ 7711 ደውለው በአቅራቢያዎ ያለውን አገልግሎት መጠየቅ ይችላሉ።",
+    "answer_en": "To find a safe place or One Stop Centre near you, check the Directory screen or call 7711 to ask for the nearest centre."
   },
   {
     "id": "child-protection",
@@ -158,7 +158,7 @@
       "school",
       "girl"
     ],
-    "answer_am": "ዕድሜዎ ከ18 ዓመት በታች ከሆነ የህፃናት ጥበቃ አገልግሎት እና አስቸኳይ እርዳታ ለማግኘት ወደ 991 መደወል ይችላሉ። እንዲሁም የምክር እና የህክምና ድጋፍ በ8044 ይገኛል።",
-    "answer_en": "If you are under 18, child-protection support and emergency help are available by calling 991. You can also call 8044 for health and counseling support."
+    "answer_am": "ዕድሜዎ ከ18 ዓመት በታች ከሆነ የህፃናት ጥበቃ አገልግሎት እና አስቸኳይ እርዳታ ለማግኘት ወደ 991 መደወል ይችላሉ። እንዲሁም በአቅራቢያዎ የሚገኝ አንድ ማዕከል (One Stop Centre) ወይም ወደ 7711 ደውለው ድጋፍ ማግኘት ይችላሉ።",
+    "answer_en": "If you are under 18, child-protection support and emergency help are available by calling 991. You can also visit a One Stop Centre or call 7711 for further support."
   }
 ]

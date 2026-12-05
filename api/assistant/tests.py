@@ -33,7 +33,7 @@ class AskEndpointTests(TestCase):
         data = res.json()
         self.assertTrue(data["matched"])
         self.assertEqual(data["card_id"], "medical-72h")
-        self.assertIn("8044", data["answer"])
+        self.assertNotIn("8044", data["answer"])
         self.assertFalse(data["danger"])
 
     def test_defaults_lang_to_amharic(self):
@@ -89,7 +89,7 @@ class AskEndpointTests(TestCase):
         self.assertIsNone(data["answer"])
         self.assertFalse(data["danger"])
         phones = [h["phone"] for h in data["hotlines"]]
-        self.assertEqual(phones, ["7711", "8044"])
+        self.assertEqual(phones, ["7711"])
 
     def test_blank_or_missing_question_returns_400(self):
         res1 = self.client.post("/api/ai/ask/", {}, format="json")

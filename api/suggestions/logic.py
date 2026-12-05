@@ -63,7 +63,6 @@ def build_suggestions(types, needs, region, under_18, in_danger, within_72h):
     if "sexual" in types:
         centre_wanted = True
         add_centres(reason="One Stop Centre — medical and support services")
-        add("8044", reason="MSI Ethiopia — health and survivor support")
         if within_72h:
             messages.append(
                 "Some medicines (such as emergency contraception and HIV post-exposure "
@@ -75,7 +74,6 @@ def build_suggestions(types, needs, region, under_18, in_danger, within_72h):
     if "health" in needs:
         centre_wanted = True
         add_centres(reason="One Stop Centre — health services")
-        add("8044", reason="MSI Ethiopia — health and survivor support")
 
     # needs safety
     if "safety" in needs:
@@ -89,14 +87,12 @@ def build_suggestions(types, needs, region, under_18, in_danger, within_72h):
 
     # needs psychosocial
     if "psychosocial" in needs:
-        add("8044", reason="MSI Ethiopia — psychosocial support")
         centre_wanted = True
         add_centres(reason="One Stop Centre — psychosocial support")
 
     # nothing matched
     if not contacts:
         add("7711", reason="Ethiopian Women Lawyers Association — free legal advice")
-        add("8044", reason="MSI Ethiopia — health and survivor support")
 
     # under_18 (always appended last)
     if under_18:

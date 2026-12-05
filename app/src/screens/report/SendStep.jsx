@@ -52,9 +52,7 @@ export default function SendStep({ lang = 'en', form, inDanger, receiver, onSucc
 
   return (
     <div className="page">
-      <div className="demo-banner">
-        <strong>{t.demoStrong}</strong> {t.demoText}
-      </div>
+      <span className="synthetic-tag">Synthetic data</span>
 
       {inDanger && (
         <div className="danger-banner">

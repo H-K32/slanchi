@@ -1,5 +1,9 @@
 export const TRANSLATIONS = {
   en: {
+    emergency: {
+      call991: 'Call 991 (Police)',
+      callNote: 'This call will appear in your call history.',
+    },
     titles: {
       home: 'Safe Space',
       report: 'Report',
@@ -135,8 +139,6 @@ export const TRANSLATIONS = {
         },
       },
       send: {
-        demoStrong: 'Demo:',
-        demoText: 'your report goes to a simulated organisation, not to the services listed. To get help now, call them.',
         dangerStrong: 'You said you are in danger.',
         dangerCall: 'Please call',
         dangerOr: 'or',
@@ -151,6 +153,10 @@ export const TRANSLATIONS = {
     },
   },
   am: {
+    emergency: {
+      call991: '991 ደውሉ (ፖሊስ)',
+      callNote: 'ይህ ጥሪ በጥሪ ታሪክዎ ውስጥ ይታያል።',
+    },
     titles: {
       home: 'ደህንነቱ የተጠበቀ ቦታ',
       report: 'ሪፖርት',
@@ -286,8 +292,6 @@ export const TRANSLATIONS = {
         },
       },
       send: {
-        demoStrong: 'ማሳያ (Demo)፡',
-        demoText: 'ሪፖርትዎ የሚላከው ወደ ማሳያ ድርጅት እንጂ ወደ እውነተኛ አገልግሎቶች አይደለም። አስቸኳይ እርዳታ ከፈለጉ ይደውሉ።',
         dangerStrong: 'አደጋ ውስጥ መሆንዎን ገልጸዋል።',
         dangerCall: 'አስቸኳይ እርዳታ ከፈለጉ እባክዎ',
         dangerOr: 'ወይም',

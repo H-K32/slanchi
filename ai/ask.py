@@ -163,7 +163,7 @@ def answer_question(question: str, lang: str = "am") -> dict:
     if danger:
         hotline_phones.extend(["991", "907"])
     if card is None:
-        for p in ("7711", "8044"):
+        for p in ("7711",):
             if p not in hotline_phones:
                 hotline_phones.append(p)
 

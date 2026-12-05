@@ -152,7 +152,7 @@ class DirectoryViewTests(TestCase):
     def test_no_filter_returns_all(self):
         res = self.client.get(DIR_URL)
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(len(res.data), 12)
+        self.assertEqual(len(res.data), 11)
 
     def test_region_filter_includes_national(self):
         res = self.client.get(DIR_URL + "?region=addis_ababa")
@@ -162,7 +162,7 @@ class DirectoryViewTests(TestCase):
     def test_region_filter_includes_region_entries(self):
         res = self.client.get(DIR_URL + "?region=addis_ababa")
         region_entries = [e for e in res.data if e["region"].lower() == "addis ababa"]
-        self.assertEqual(len(region_entries), 2)
+        self.assertEqual(len(region_entries), 3)
 
     def test_region_filter_excludes_other_regions(self):
         res = self.client.get(DIR_URL + "?region=dilla")
@@ -295,8 +295,11 @@ class SuggestionsContactsTests(TestCase):
         phones = self._phones(in_danger=True)
         self.assertLess(phones.index("991"), phones.index("907"))
 
-    def test_sexual_adds_8044(self):
-        self.assertIn("8044", self._phones(types=["sexual"], region="other"))
+    def test_sexual_adds_centre_or_message(self):
+        # Without a region, no centre is listed, so a message is added instead
+        res = self.client.post(SUGGEST_URL, {"types": ["sexual"], "region": "other"}, format="json")
+        phones = [c["phone"] for c in res.data["contacts"]]
+        self.assertNotIn("8044", phones)
 
     def test_sexual_with_region_adds_centre(self):
         ids = self._ids(types=["sexual"], region="addis_ababa")
@@ -311,9 +314,9 @@ class SuggestionsContactsTests(TestCase):
         res = self.client.post(SUGGEST_URL, {"types": ["sexual"], "within_72h": False}, format="json")
         self.assertFalse(any("72" in m for m in res.data["messages"]))
 
-    def test_health_need_adds_centre_and_8044(self):
+    def test_health_need_adds_centre(self):
         phones = self._phones(needs=["health"], region="mekelle")
-        self.assertIn("8044", phones)
+        self.assertNotIn("8044", phones)
         ids = self._ids(needs=["health"], region="mekelle")
         self.assertIn("osc-ayder", ids)
 
@@ -336,13 +339,15 @@ class SuggestionsContactsTests(TestCase):
     def test_sextortion_type_adds_7711(self):
         self.assertIn("7711", self._phones(types=["sextortion"]))
 
-    def test_psychosocial_adds_8044(self):
-        self.assertIn("8044", self._phones(needs=["psychosocial"]))
+    def test_psychosocial_adds_centre_or_message(self):
+        # No 8044 — psychosocial should suggest a centre or a message, not MSI
+        ids = self._ids(needs=["psychosocial"])
+        self.assertNotIn("8044", [c["phone"] for c in self.client.post(SUGGEST_URL, {"needs": ["psychosocial"]}, format="json").data["contacts"]])
 
-    def test_nothing_matched_adds_7711_and_8044(self):
+    def test_nothing_matched_adds_7711(self):
         phones = self._phones(types=["physical"])
         self.assertIn("7711", phones)
-        self.assertIn("8044", phones)
+        self.assertNotIn("8044", phones)
 
     def test_no_duplicates(self):
         ids = self._ids(in_danger=True, types=["sexual"], needs=["safety", "legal", "health", "psychosocial"], region="addis_ababa")

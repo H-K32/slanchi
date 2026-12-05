@@ -4,6 +4,14 @@ export default function Home({ lang = 'en', onNavigate }) {
   const t = TRANSLATIONS[lang];
   return (
     <div className="page">
+      <a
+        className="home-emergency"
+        href="tel:991"
+        aria-label={t.emergency.call991}
+      >
+        {t.emergency.call991}
+      </a>
+      <p className="home-emergency-note">{t.emergency.callNote}</p>
       <div className="home-intro card">
         <p>{t.homeIntro}</p>
       </div>

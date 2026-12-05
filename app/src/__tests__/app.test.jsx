@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import App from '../App.jsx';
+import Home from '../screens/Home.jsx';
 import PeriodTracker from '../screens/PeriodTracker.jsx';
 import SendStep from '../screens/report/SendStep.jsx';
 import SuggestionsStep from '../screens/report/SuggestionsStep.jsx';
@@ -26,12 +27,16 @@ async function setUnlockCode(code) {
   await userEvent.type(screen.getByLabelText('New code'), code);
   await userEvent.type(screen.getByLabelText('Confirm code'), code);
   await userEvent.click(screen.getByRole('button', { name: /save code/i }));
+  // updateOpenCode is async (PBKDF2); wait for the overlay to close.
+  await waitFor(() => expect(screen.queryByRole('button', { name: /save code/i })).not.toBeInTheDocument());
 }
 
 async function unlockToHome(code = '2468') {
   await setUnlockCode(code);
   await userEvent.type(screen.getByLabelText('Water amount (ml)'), code);
   await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
+  // commitWater is async (PBKDF2 verify); wait for Safe Space to appear.
+  await waitFor(() => expect(screen.getByText('Safe Space')).toBeInTheDocument());
 }
 
 describe('Period tracker unlock', () => {
@@ -48,7 +53,7 @@ describe('Period tracker unlock', () => {
     await userEvent.type(screen.getByLabelText('Water amount (ml)'), '0124');
     await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
 
-    expect(screen.getByText('+124 ml logged')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('+124 ml logged')).toBeInTheDocument());
     expect(screen.getByText('124 / 2000 ml')).toBeInTheDocument();
     expect(screen.queryByText('Report')).not.toBeInTheDocument();
   });
@@ -130,6 +135,53 @@ describe('Exit button', () => {
     // back at the tracker with the chosen code retained in memory
     expect(screen.getByRole('button', { name: /change unlock code/i })).toBeInTheDocument();
     expect(screen.queryByText(/are you in danger/i)).not.toBeInTheDocument();
+  });
+});
+
+// ── Emergency call button on Safe Space Home ──────────────────────────────
+
+describe('Emergency call button on Safe Space Home', () => {
+  it('renders a tel:991 link with the correct English label', () => {
+    render(<Home lang="en" onNavigate={() => {}} />);
+    const link = screen.getByRole('link', { name: /call 991/i });
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute('href', 'tel:991');
+  });
+
+  it('renders the Amharic label when lang is "am"', () => {
+    render(<Home lang="am" onNavigate={() => {}} />);
+    const link = screen.getByRole('link', { name: /991 ደውሉ/i });
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute('href', 'tel:991');
+  });
+
+  it('renders the call-history disclaimer note', () => {
+    render(<Home lang="en" onNavigate={() => {}} />);
+    expect(screen.getByText(/This call will appear in your call history/i)).toBeInTheDocument();
+  });
+
+  it('renders the Amharic disclaimer note when lang is "am"', () => {
+    render(<Home lang="am" onNavigate={() => {}} />);
+    expect(screen.getByText(/ይህ ጥሪ በጥሪ ታሪክዎ ውስጥ ይታያል/i)).toBeInTheDocument();
+  });
+
+  it('the emergency button appears before the intro card in the DOM', () => {
+    const { container } = render(<Home lang="en" onNavigate={() => {}} />);
+    const page = container.querySelector('.page');
+    const link = page.querySelector('a[href="tel:991"]');
+    const intro = page.querySelector('.home-intro');
+    // compareDocumentPosition 4 means 'link comes before intro'
+    expect(link.compareDocumentPosition(intro) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+// ── Emergency button does NOT appear on the period tracker screen ───────────
+
+describe('Period tracker has no emergency call button', () => {
+  it('does not render a tel:991 link on the period tracker', () => {
+    render(<PeriodTracker openCode="" onOpenCodeChange={() => {}} onUnlock={() => {}} />);
+    expect(screen.queryByRole('link', { name: /call 991/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });
 
@@ -474,9 +526,11 @@ describe('Unlock code persistence and AMH/ENG switch', () => {
 
     // Simulate page reload with a fresh App mount
     render(<App />);
+    // migrateIfPlainText runs in useEffect; wait for the code to load.
+    await waitFor(() => expect(screen.getByRole('button', { name: /change unlock code/i })).toBeInTheDocument());
     await userEvent.type(screen.getByLabelText('Water amount (ml)'), '5678');
     await userEvent.click(screen.getByRole('button', { name: 'Add', exact: true }));
-    expect(screen.getByText('Safe Space')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Safe Space')).toBeInTheDocument());
   });
 
   it('switches Safe Space UI between ENG and AMH from the top bar', async () => {
@@ -603,5 +657,34 @@ describe('Directory redesign', () => {
     for (const r of [chiro, enUrgent, amUrgent, emptyRes]) {
       expect(JSON.stringify(r).toLowerCase()).not.toContain('safe');
     }
+  });
+
+  it('uses the bundled directory when the API fails, shows a stale-data note, and all features work', async () => {
+    global.fetch = vi.fn().mockRejectedValue(new Error('network down'));
+
+    render(<Directory />);
+
+    // Stale-data note must appear
+    await waitFor(() =>
+      expect(screen.getByRole('note')).toHaveTextContent(/saved information/i)
+    );
+
+    // Bundled data has all entries — One Stop Centres and national hotlines
+    expect(screen.getByText('Gandhi Memorial Hospital One Stop Centre')).toBeInTheDocument();
+    expect(screen.getByText('Police Emergency')).toBeInTheDocument();
+    expect(screen.getByText('Call now (works from anywhere)')).toBeInTheDocument();
+
+    // Region filter chips are built from bundled data
+    expect(screen.getByRole('button', { name: 'Addis Ababa' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dilla' })).toBeInTheDocument();
+
+    // Search works on bundled data
+    await userEvent.type(screen.getByLabelText('Search directory'), 'Menelik');
+    expect(screen.getByText('Menelik II Hospital One Stop Centre')).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText('Search directory'));
+
+    // "Find who to call first" works on bundled data
+    await userEvent.selectOptions(screen.getByLabelText('What do you need right now?'), 'legal');
+    expect(screen.getByRole('status')).toHaveTextContent('Ethiopian Women Lawyers Association');
   });
 });

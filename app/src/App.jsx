@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PeriodTracker from './screens/PeriodTracker.jsx';
+import { hashCode, migrateIfPlainText, STORAGE_KEY } from './unlockCode.js';
 import Home from './screens/Home.jsx';
 import ReportFlow from './screens/ReportFlow.jsx';
 import CaseCode from './screens/CaseCode.jsx';
@@ -11,18 +12,6 @@ import TopBar from './components/TopBar.jsx';
 import { TRANSLATIONS } from './i18n.js';
 import './styles.css';
 
-// Storage key kept from the calculator disguise so existing saved unlock
-// codes continue to work after the UI swap.
-const CALC_CODE_KEY = 'calc_pref_v1';
-
-function loadSavedCode() {
-  try {
-    return window.localStorage.getItem(CALC_CODE_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
 export default function App() {
   const isProviderRoute =
     typeof window !== 'undefined' &&
@@ -31,16 +20,21 @@ export default function App() {
   const [screen, setScreen] = useState('tracker');
   const [lang, setLang] = useState('en');
   const [caseCode, setCaseCode] = useState(null);
-  const [openCode, setOpenCode] = useState(loadSavedCode);
+  const [openCode, setOpenCode] = useState('');
   const [sessionKey, setSessionKey] = useState(0);
 
-  function updateOpenCode(nextCode) {
-    setOpenCode(nextCode);
-    try {
-      window.localStorage.setItem(CALC_CODE_KEY, nextCode);
-    } catch {
-      // Ignore storage errors in restricted contexts
-    }
+  // On first mount: migrate any plain-text code to PBKDF2 hash, then load.
+  useEffect(() => {
+    migrateIfPlainText().then(stored => setOpenCode(stored));
+  }, []);
+
+  async function updateOpenCode(nextCode) {
+    const hashed = await hashCode(nextCode);
+    // hashed is null only when Web Crypto is unavailable (non-HTTPS, non-localhost).
+    // In that case we store nothing — the app stays as a normal tracker.
+    if (!hashed) return;
+    setOpenCode(hashed);
+    try { window.localStorage.setItem(STORAGE_KEY, hashed); } catch {}
   }
 
   if (isProviderRoute) {

@@ -1,17 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchDirectory } from '../api.js';
-import ErrorBanner from '../components/ErrorBanner.jsx';
 import RegionMap from '../components/RegionMap.jsx';
 import { NEED_OPTIONS, recommend } from '../recommend.js';
 import { formatRegionName, normalizeCityKey } from '../utils/regions.js';
-
-// Offline fallback matching data/directory.json schema
-const FALLBACK = [
-  { id: 'hotline-police',   name: 'Police Emergency',                    kind: 'hotline', region: 'National', phone: '991',  checked_online: true, verified_by_call: false, verified_at: null, tags: ['danger', 'abuse'] },
-  { id: 'hotline-redcross', name: 'Ethiopian Red Cross Ambulance',       kind: 'hotline', region: 'National', phone: '907',  checked_online: true, verified_by_call: false, verified_at: null, tags: ['medical'] },
-  { id: 'hotline-ewla',     name: 'Ethiopian Women Lawyers Association (national GBV hotline)', kind: 'hotline', region: 'National', phone: '7711', checked_online: true, verified_by_call: false, verified_at: null, tags: ['legal', 'abuse'] },
-  { id: 'hotline-msi',      name: 'MSI Ethiopia',                        kind: 'hotline', region: 'National', phone: '8044', checked_online: true, verified_by_call: false, verified_at: null, tags: ['reproductive', 'medical'] },
-];
+import BUNDLED_DIRECTORY from '../../../data/directory.json';
 
 function normalizeEntry(raw) {
   return {
@@ -20,6 +12,10 @@ function normalizeEntry(raw) {
     tags: Array.isArray(raw.tags) ? raw.tags : [],
   };
 }
+
+// Bundled at build time from data/directory.json — the single source of truth.
+// Used as the fallback when the API is unreachable.
+const BUNDLED = BUNDLED_DIRECTORY.map(normalizeEntry);
 
 function Entry({ entry, highlighted, cardRef }) {
   const regionLabel = formatRegionName(entry.region);
@@ -69,7 +65,7 @@ export default function Directory({ lang = 'en' }) {
   const [needText, setNeedText] = useState('');
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [usingBundled, setUsingBundled] = useState(false);
   const [highlightedId, setHighlightedId] = useState(null);
   const cardRefs = useRef({});
 
@@ -81,13 +77,13 @@ export default function Directory({ lang = 'en' }) {
       if (ok && Array.isArray(data)) {
         setEntries(data.map(normalizeEntry));
       } else {
-        setError('Could not load the directory. Showing emergency numbers only.');
-        setEntries(FALLBACK.map(normalizeEntry));
+        setUsingBundled(true);
+        setEntries(BUNDLED);
       }
     }).catch(() => {
       if (!cancelled) {
-        setError('Could not reach the server. Showing emergency numbers only.');
-        setEntries(FALLBACK.map(normalizeEntry));
+        setUsingBundled(true);
+        setEntries(BUNDLED);
       }
     }).finally(() => {
       if (!cancelled) setLoading(false);
@@ -184,6 +180,12 @@ export default function Directory({ lang = 'en' }) {
     <div className="dir-page">
       <div className="dir-layout">
         <div className="dir-main">
+          {usingBundled && (
+            <p className="dir-bundled-note" role="note">
+              Saved information — could not reach the server. Details may be out of date.
+            </p>
+          )}
+
           <div className="card">
             <h2>{lang === 'am' ? 'ይፈልጉ' : 'Search services'}</h2>
             <input
@@ -219,8 +221,6 @@ export default function Directory({ lang = 'en' }) {
               ))}
             </div>
           </div>
-
-          <ErrorBanner message={error} />
 
           {loading && <div className="card muted">Loading…</div>}
 
