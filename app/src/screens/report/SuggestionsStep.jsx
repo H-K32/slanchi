@@ -2,15 +2,13 @@ import { useEffect, useState } from 'react';
 import { fetchSuggestions } from '../../api.js';
 import Chip from '../../components/Chip.jsx';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
+import { TRANSLATIONS } from '../../i18n.js';
 
-const RECEIVERS = [
-  { value: 'crisis_center',  label: 'Crisis center' },
-  { value: 'legal_aid',      label: 'Legal aid' },
-  { value: 'helpline',       label: 'Helpline' },
-  { value: 'health_clinic',  label: 'Health clinic' },
-];
+const RECEIVER_KEYS = ['crisis_center', 'legal_aid', 'helpline', 'health_clinic'];
 
-export default function SuggestionsStep({ form, inDanger, receiver, onReceiverChange, onNext, onBack }) {
+export default function SuggestionsStep({ lang = 'en', form, inDanger, receiver, onReceiverChange, onNext, onBack }) {
+  const r = TRANSLATIONS[lang].report;
+  const t = r.suggestions;
   const [suggestions, setSuggestions] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -36,10 +34,10 @@ export default function SuggestionsStep({ form, inDanger, receiver, onReceiverCh
           onReceiverChange(data.suggested_receiver);
         }
       } else {
-        setError('Could not load suggestions. You can still choose a receiver below.');
+        setError(t.loadErr);
       }
     }).catch(() => {
-      if (!cancelled) setError('Could not reach the server. You can still choose a receiver below.');
+      if (!cancelled) setError(t.netErr);
     }).finally(() => {
       if (!cancelled) setLoading(false);
     });
@@ -50,7 +48,7 @@ export default function SuggestionsStep({ form, inDanger, receiver, onReceiverCh
 
   return (
     <div className="page">
-      {loading && <div className="card muted">Loading suggestions…</div>}
+      {loading && <div className="card muted">{t.loading}</div>}
 
       <ErrorBanner message={error} />
 
@@ -64,17 +62,17 @@ export default function SuggestionsStep({ form, inDanger, receiver, onReceiverCh
 
       {suggestions?.contacts?.length > 0 && (
         <div className="card">
-          <h2>Suggested contacts</h2>
+          <h2>{t.contactsHeading}</h2>
           {suggestions.contacts.map(c => (
             <div key={c.id} className="contact-row">
               <div className="contact-name">{c.name}</div>
               {c.reason && <div className="contact-reason muted">{c.reason}</div>}
               {c.phone
                 ? <a href={`tel:${c.phone}`} className="contact-phone">{c.phone}</a>
-                : <span className="muted">No checked number</span>
+                : <span className="muted">{t.noNumber}</span>
               }
               {!c.verified_by_call && (
-                <span className="unverified">Not yet confirmed by phone</span>
+                <span className="unverified">{t.unverified}</span>
               )}
             </div>
           ))}
@@ -82,22 +80,22 @@ export default function SuggestionsStep({ form, inDanger, receiver, onReceiverCh
       )}
 
       <div className="card">
-        <h2>Who should receive your report?</h2>
+        <h2>{t.receiverHeading}</h2>
         <div className="chips">
-          {RECEIVERS.map(r => (
+          {RECEIVER_KEYS.map(key => (
             <Chip
-              key={r.value}
-              label={r.label}
-              on={receiver === r.value}
-              onClick={() => onReceiverChange(r.value)}
+              key={key}
+              label={t.receivers[key]}
+              on={receiver === key}
+              onClick={() => onReceiverChange(key)}
             />
           ))}
         </div>
       </div>
 
       <div className="step-nav">
-        <button className="btn-secondary" onClick={onBack}>Back</button>
-        <button className="btn-primary" onClick={onNext} disabled={!receiver}>Continue</button>
+        <button className="btn-secondary" onClick={onBack}>{r.back}</button>
+        <button className="btn-primary" onClick={onNext} disabled={!receiver}>{r.continue}</button>
       </div>
     </div>
   );

@@ -424,4 +424,17 @@ describe('Unlock code persistence and AMH/ENG switch', () => {
     await userEvent.click(screen.getByRole('button', { name: 'ENG' }));
     expect(screen.getByText('Report')).toBeInTheDocument();
   });
+
+  it('translates the Report flow into Amharic when AMH is active', async () => {
+    render(<App />);
+    await unlockToHome('2468');
+    await userEvent.click(screen.getByRole('button', { name: 'AMH' }));
+    await userEvent.click(screen.getByText('ሪፖርት ላክ'));
+
+    expect(screen.getByText('አሁን አደጋ ውስጥ ነዎት?')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'አይ' }));
+    await userEvent.click(screen.getByRole('button', { name: 'ቀጥል' }));
+
+    expect(screen.getByText(/ምን ተፈጠረ\?/)).toBeInTheDocument();
+  });
 });

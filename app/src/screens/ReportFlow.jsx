@@ -19,7 +19,7 @@ const EMPTY_FORM = {
   within_72h: false,
 };
 
-export default function ReportFlow({ onSuccess }) {
+export default function ReportFlow({ lang = 'en', onSuccess }) {
   const [step, setStep] = useState(0);
   const [inDanger, setInDanger] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -46,10 +46,11 @@ export default function ReportFlow({ onSuccess }) {
   const current = STEPS[step];
 
   if (current === 'danger') return (
-    <DangerStep inDanger={inDanger} onChange={setInDanger} onNext={next} />
+    <DangerStep lang={lang} inDanger={inDanger} onChange={setInDanger} onNext={next} />
   );
   if (current === 'types') return (
     <TypesStep
+      lang={lang}
       types={form.types}
       details={form.details}
       onChange={change}
@@ -59,13 +60,14 @@ export default function ReportFlow({ onSuccess }) {
     />
   );
   if (current === 'needs') return (
-    <NeedsStep needs={form.needs} onChange={change} onNext={next} onBack={back} />
+    <NeedsStep lang={lang} needs={form.needs} onChange={change} onNext={next} onBack={back} />
   );
   if (current === 'details') return (
-    <DetailsStep form={form} types={form.types} onChange={change} onNext={next} onBack={back} />
+    <DetailsStep lang={lang} form={form} types={form.types} onChange={change} onNext={next} onBack={back} />
   );
   if (current === 'suggestions') return (
     <SuggestionsStep
+      lang={lang}
       form={form}
       inDanger={inDanger}
       receiver={receiver}
@@ -75,7 +77,7 @@ export default function ReportFlow({ onSuccess }) {
     />
   );
   if (current === 'send') return (
-    <SendStep form={form} inDanger={inDanger} receiver={receiver} onSuccess={onSuccess} onBack={back} />
+    <SendStep lang={lang} form={form} inDanger={inDanger} receiver={receiver} onSuccess={onSuccess} onBack={back} />
   );
 
   return null;
